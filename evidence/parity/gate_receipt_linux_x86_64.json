@@ -1,0 +1,130 @@
+{
+ "machine": "x86_64",
+ "python": "3.13.18",
+ "results": {
+  "exhaust_m2": {
+   "expected": [
+    "total depth 3: impossible",
+    "total depth 4: POSSIBLE"
+   ],
+   "ok": true,
+   "output_tail": "m=2 layers=24 tree=0 ancillas=0\ndepth 1: 24 matrices, 24 (matrix,mask) pairs\n  total depth 1: impossible (0 meeting matrices)\n  total depth 2: impossible (0 meeting matrices)\ndepth 2: 391 matrices, 410 (matrix,mask) pairs\n  total depth 3: impossible (0 meeting matrices)\n  total depth 4: POSSIBLE (7 meeting matrices)\n"
+  },
+  "exhaust_m3": {
+   "expected": [
+    "total depth 5: impossible",
+    "total depth 6: POSSIBLE"
+   ],
+   "ok": true,
+   "output_tail": "m=3 layers=330 tree=0 ancillas=0\ndepth 1: 330 matrices, 330 (matrix,mask) pairs\n  total depth 1: impossible (0 meeting matrices)\n  total depth 2: impossible (0 meeting matrices)\ndepth 2: 68791 matrices, 71745 (matrix,mask) pairs\n  total depth 3: impossible (0 meeting matrices)\n  total depth 4: impossible (0 meeting matrices)\ndepth 3: 8797356 matrices, 10523064 (matrix,mask) pairs\n  total depth 5: impossible (0 meeting matrices)\n  total depth 6: POSSIBLE (48 meeting matrices)\n"
+  },
+  "explicit_1024": {
+   "expected": [
+    "EXPLICIT 1024 1287 1088405"
+   ],
+   "ok": true,
+   "output_tail": "EXPLICIT 1024 1287 1088405\n"
+  },
+  "explicit_128": {
+   "expected": [
+    "EXPLICIT 128 251 18263"
+   ],
+   "ok": true,
+   "output_tail": "EXPLICIT 128 251 18263\n"
+  },
+  "explicit_256": {
+   "expected": [
+    "EXPLICIT 256 411 71361"
+   ],
+   "ok": true,
+   "output_tail": "EXPLICIT 256 411 71361\n"
+  },
+  "explicit_512": {
+   "expected": [
+    "EXPLICIT 512 717 275893"
+   ],
+   "ok": true,
+   "output_tail": "EXPLICIT 512 717 275893\n"
+  },
+  "explicit_64": {
+   "expected": [
+    "EXPLICIT 64 158 4894"
+   ],
+   "ok": true,
+   "output_tail": "EXPLICIT 64 158 4894\n"
+  },
+  "explicit_audit": {
+   "expected": [
+    "INDEPENDENT_OK 900 parameter triples; 147"
+   ],
+   "ok": true,
+   "output_tail": "INDEPENDENT_OK 900 parameter triples; 147 additional reversed mixed-step cases\nm=64, K=3, alpha=5: ASAP/count/bound=(157, 4894, 174)\nm=128, K=4, alpha=9: ASAP/count/bound=(250, 18263, 263)\nformula 64 4894\nformula 128 18263\nformula 256 71361\nformula 512 275893\nformula 1024 1088405\n"
+  },
+  "greedy_1024": {
+   "expected": [
+    "GREEDY 1024 1242 1086515"
+   ],
+   "ok": true,
+   "output_tail": "GREEDY 1024 1242 1086515\n"
+  },
+  "greedy_128": {
+   "expected": [
+    "GREEDY 128 225 18539"
+   ],
+   "ok": true,
+   "output_tail": "GREEDY 128 225 18539\n"
+  },
+  "greedy_256": {
+   "expected": [
+    "GREEDY 256 380 71909"
+   ],
+   "ok": true,
+   "output_tail": "GREEDY 256 380 71909\n"
+  },
+  "greedy_512": {
+   "expected": [
+    "GREEDY 512 674 277992"
+   ],
+   "ok": true,
+   "output_tail": "GREEDY 512 674 277992\n"
+  },
+  "greedy_64": {
+   "expected": [
+    "GREEDY 64 136 5032"
+   ],
+   "ok": true,
+   "output_tail": "GREEDY 64 136 5032\n"
+  },
+  "negative": {
+   "expected": [
+    "NEGATIVE 8 of 8 detected"
+   ],
+   "ok": true,
+   "output_tail": "NEGATIVE 8 of 8 detected\n"
+  },
+  "schedules": {
+   "expected": [
+    "DIRECT 2048 2097152",
+    "CYCLIC 1063 1053676"
+   ],
+   "ok": true,
+   "output_tail": "DIRECT 2048 2097152\nCYCLIC 1063 1053676\n"
+  },
+  "window": {
+   "expected": [
+    "WINDOW_BOUND_CHECK_COMPLETE"
+   ],
+   "ok": true,
+   "output_tail": "EXACT_RELOCATION m=2 CX=2\nEXACT_RELOCATION m=3 CX=3\nEXACT_RELOCATION m=4 CX=4\nWINDOW_CHECK fixed=True: 33516 full-read windows, 168 traces with >=m-1 reads per difference\nWINDOW_CHECK fixed=False: 33516 full-read windows, 168 traces with >=m-1 reads per difference\nWINDOW_BOUND_CHECK_COMPLETE\n"
+  }
+ },
+ "sources_sha256": {
+  "exhaust.cpp": "11a5701cc661c8ce331d9704ca87ba92b50f24bffbcf48ba95d1d327e15570b6",
+  "explicit_overlap_audit.py": "bb963938a3002dfb2c054088a40723f8227a122ace68f53c3a26e48ddcb6caff",
+  "overlap.cpp": "946d982c4ea5e0d85c6d2c2edc11beda90cfc4343f9bd35d18f858621e60dbf3",
+  "parity_schedules.py": "c6dd21601a05d19a281f1511039ad63aa37b63096325897565962d1b49c358a8",
+  "timetable.py": "224233008f757f7dfa1672de6375d094d068b8bc063d5ac281eff2d9e669c4c8",
+  "window_bound_check.py": "2689ecb00dc9a9ee7c2f0ef62054fd9ecd40e1180bb5d45d922221ba5ba9da44"
+ },
+ "system": "Linux"
+}

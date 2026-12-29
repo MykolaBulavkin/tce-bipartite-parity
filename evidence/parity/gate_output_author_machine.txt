@@ -1,0 +1,21 @@
+Console output of the reproduction gate on the author's machine, 29 December 2026.
+Linux x86_64. Copied from the terminal by the author. The tested source files have the
+SHA-256 values listed in manifest.json.
+
+ok   greedy_1024 10.1 s
+ok   exhaust_m2 0.0 s
+ok   schedules 10.7 s
+ok   explicit_1024 11.0 s
+ok   negative 0.0 s
+ok   explicit_64 0.0 s
+ok   explicit_128 0.0 s
+ok   explicit_256 0.1 s
+ok   window 0.6 s
+ok   greedy_64 0.0 s
+ok   greedy_128 0.0 s
+ok   greedy_256 0.2 s
+ok   explicit_512 0.8 s
+ok   greedy_512 0.8 s
+ok   exhaust_m3 13.6 s
+ok   explicit_audit 8.9 s
+PARITY_GATE_COMPLETE {"passed": 16, "failed": [], "python": "3.10.13", "seconds": 21}

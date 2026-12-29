@@ -1,0 +1,31 @@
+{
+ "name": "tce-bipartite-parity",
+ "version": "1.0.0",
+ "sha256": {
+  ".gitignore": "c8dae7fc3b58ce1940f2e3f4c469783eaab97231e186c71f870edf615f4ac295",
+  "CITATION.cff": "e4c6d7373cdbf62e572ec5f0ac1887ba7d7b734f216f2231d768e5635123a8a4",
+  "LICENSE": "8daeb9f8c91746931016d0e2281e3aae56e625893796e96fd1cbda47ddf996ef",
+  "LICENSE-TEXT": "5a646d9e95498c898729442a91e1b13bfd55f274a98135b85892840a9f20429d",
+  "README.md": "de7174b21c05b90bcfa92d960627a3c5e951092bc3509357de502b818d8a67aa",
+  "evidence/parity/comparison_4_1024.csv": "134c151d4ca585591fc8d5768891c551858feec7c8d3b30410b2b9ebea22ea8c",
+  "evidence/parity/gate_output_author_machine.txt": "93e969e523a94a5ad6c6bca7ce23977d003915075298a8b87984587107f2c0ce",
+  "evidence/parity/gate_receipt_linux_x86_64.json": "b621810ac03b70ddec8cc1a4ea156bf6196d22dd92a159eeea8df3b0d1fed76f",
+  "experiments/parity/audits/explicit_overlap_audit.py": "bb963938a3002dfb2c054088a40723f8227a122ace68f53c3a26e48ddcb6caff",
+  "experiments/parity/audits/serial_moving_break_audit.py": "44465a9560a1736662e1407ab6dd60be433ecc812ee93f87a5023d092b068467",
+  "experiments/parity/audits/window_bound_check.py": "2689ecb00dc9a9ee7c2f0ef62054fd9ecd40e1180bb5d45d922221ba5ba9da44",
+  "experiments/parity/capacity_condition_test.py": "ee66597d0c0347a1b37c331d60f56ca7139584de1cd7b3bf522570f5df1e62a3",
+  "experiments/parity/check_gates.py": "1137cefe27e480da44ab7596dfa56d4f76e1db2c81f8b8e8614796ac204acf8d",
+  "experiments/parity/compare.py": "16ebfef5b9f2b3acad39b3ca5e7bdd0c9f1e537b3cab608d34bf85f8912d85bb",
+  "experiments/parity/crossover.py": "7bccc3b5c20c7c05e9ddfe35e44e1b6dc50e1138d0112526f66f5024459b72b2",
+  "experiments/parity/exhaust.cpp": "11a5701cc661c8ce331d9704ca87ba92b50f24bffbcf48ba95d1d327e15570b6",
+  "experiments/parity/gate.py": "908e42ca016acae4121c3c901ed86e2f949569177d470309d8df0b7dff0a10a9",
+  "experiments/parity/overlap.cpp": "946d982c4ea5e0d85c6d2c2edc11beda90cfc4343f9bd35d18f858621e60dbf3",
+  "experiments/parity/parity_schedules.py": "c6dd21601a05d19a281f1511039ad63aa37b63096325897565962d1b49c358a8",
+  "experiments/parity/timetable.py": "224233008f757f7dfa1672de6375d094d068b8bc063d5ac281eff2d9e669c4c8",
+  "experiments/parity/timetable_stress.py": "28faa2b1c8d693e97b99c174f99038bb87c69e261e3a3bd82f728b6e1901055d",
+  "experiments/parity/unitary_check.py": "19dbd682b4475346a7de9a7b5ae4ed14ea160bd7b598ade568b19c4e2d2f0fc0",
+  "papers/ancilla_free/note.pdf": "0bb859c16130129d42aba33ae0c75247b481506c7e1c025c69aa3a90c91c2510",
+  "papers/ancilla_free/note.tex": "978e6358446a3e1eb5fce361c3413901f4c260c459d989004038c05a779f744e",
+  "reports/negative_results.md": "35be88483f629d30c7cad2e2969a792bb6c6384c182bc33918f1b666e70daaa0"
+ }
+}

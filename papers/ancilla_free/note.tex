@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[small]{titlesec}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\cx}{\mathrm{CX}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\title{\vspace{-1.3em}\textbf{Ancilla-free bipartite parity coverage\\ in depth $m+O(\sqrt m)$}}
+\author{Mykola Bulavkin\\ \small Independent researcher}
+\date{Preprint, version 1.0, December 2026}
+\begin{document}
+\maketitle
+{\centering\footnotesize \copyright\ 2026 Mykola Bulavkin. Text licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.\par}
+\begin{abstract}
+We study CNOT (CX) networks on two registers of $m$ bits, with all-to-all connectivity and no ancillary wire, in which every one of the $m^2$ bipartite parities $a_i\oplus b_j$ appears on some wire and all inputs are restored at the end. An explicit schedule has CX depth at most $m+4\sqrt{2m}+O(\log m)$ and uses $m^2+O(m^{3/2})$ CX gates. It moves the missing element of a cyclic difference basis while the target labels keep traversing that basis. A complementary lower bound holds in a restricted model: if each of the $m$ cyclic differences must be read at least $m-1$ times and the source register changes only by source-to-source CX, the traversal takes at least $m+\sqrt{2m}-O(1)$ layers. The two bounds fix the additive order $\Theta(\sqrt m)$ in that model only. For unrestricted ancilla-free networks the best lower bound we know is the earlier $m+3$ for $m\geq3$, and whether logarithmic overhead is possible stays open. At small sizes the explicit schedule is deeper than direct compute/uncompute; it was shallower at every tested $m$ from 117 to 160. A known schedule with one clean ancilla is shallower than both ancilla-free overlapped schedules at all five sizes in our comparison.
+\end{abstract}
+
+\section{Task and context}
+Labels are linear forms over $\F$. The $2m$ wires initially hold distinct singleton labels $a_0,\dots,a_{m-1}$ (register $A$) and $b_0,\dots,b_{m-1}$ (register $B$). A CX adds the label of its control to that of its target, and the gates of one layer act on disjoint wires. Each whole label $a_i\oplus b_j$ must occur on some wire, and at the end every wire must hold its original label. No further wire, measurement or encoded output is allowed.
+
+A phase gate $P(\theta)=\operatorname{diag}(1,e^{i\theta})$ placed where a requested label occurs contributes the phase $\theta_{ij}(a_i\oplus b_j)$, so such a network implements a layer of $m^2$ independently weighted pair-parity phases on arbitrary data. We count CX depth $D$ and CX count $C$, not single-qubit layers. The task is prescribed parity coverage. It is not state preparation from a special input, nor synthesis of a diagonal operator whose special angles make some labels unnecessary. We make no claim about routing, native hardware performance or noise.
+
+\textbf{Earlier results.} Direct compute/uncompute uses depth $2m$ and $2m^2$ CX. The note~\cite{cyclic} gives, with one clean ancilla, $D\leq m+5+4\ceil{\log_2 m}$ (Theorem~1), and with $\floor{\rho m}$ clean ancillas for fixed $\rho>0$ depth at most $2m/(2+\rho)+O_\rho(\sqrt m\log m)$. These are different workspace budgets and not interchangeable. The proposition in its Section~3 proves $D\geq m+3$ for $m\geq3$ and at most one clean ancilla, even if data positions may be permuted at the output. The networks studied here are a subclass, so for the minimum ancilla-free depth $D_{\min}(m)$ we obtain
+\begin{equation}
+ m+3\;\leq\;D_{\min}(m)\;\leq\;\min\{2m,\;m+4\sqrt{2m}+O(\log m)\}\qquad(m\geq3).\label{eq:bracket}
+\end{equation}
+These inequalities do not determine the additive order for unrestricted ancilla-free networks.
+
+\textbf{Origin of the construction.} Chengzhuo Xu shared an unpublished ancilla-free batching construction~\cite{xupc} of depth $m+O(\sqrt m\log m)$. Consecutive batches traverse a path of adjacent differences, and the pairs missed at the cyclic boundary are recovered separately. A \emph{serial moving break} instead changes which cyclic difference is missing between batches, so that no pair is missed; this gives $m+O(\sqrt{m\log m})$. The construction below carries out these changes during the traversal. These statements compare upper bounds; they are not lower bounds on the batching method.
+
+\section{Explicit upper bound}
+\begin{theorem}\label{thm:upper}
+For all sufficiently large $m$ there is a restored ancilla-free bipartite parity network with
+\[
+ D\leq m+4\sqrt{2m}+O(\log m),\qquad C=m^2+O(m^{3/2}).
+\]
+\end{theorem}
+The rest of this section is the proof. It is constructive and gives explicit bounds for finite parameters.
+
+\subsection{Parameters}
+Let $L=\ceil{\log_2 m}$ and $d_i=a_{i-1\bmod m}\oplus a_i$ for $0\leq i<m$; the $m$ differences sum to zero and any $m-1$ of them are independent. Split $m-1$ into $K$ steps $s_1,\dots,s_K\in\{s,s+1\}$ with $s=\floor{(m-1)/K}$, and let $S=\max_q s_q$. The \emph{break} moves through $0=e_0<e_1<\dots<e_K=m-1$ with $e_q=e_{q-1}+s_q$. Choose an integer $\alpha\geq2$ and put
+\[
+ \lambda=\max\{2,\ceil{\log_2(S-1)}\},\quad T=2\alpha+2\lambda+1,\quad l=S+T,\quad h=\floor{\frac{m-1}{\alpha-1}}.
+\]
+We require
+\begin{equation}
+ T\leq s\qquad\text{and}\qquad \frac{m-s-1}{\alpha}+3\leq s-1.\label{eq:cond}
+\end{equation}
+
+\subsection{Encoding and traversal}
+The recursive prefix-XOR circuit adds each even-position wire into the following odd one, recurses on the odd positions, and adds each odd position into the following even one. It has depth at most $2L$. Its inverse maps $a_0,\dots,a_{m-1}$ to $a_0,d_1,\dots,d_{m-1}$. The same holds after a rotation of the wire order.
+
+First add $a_j$ into $b_j$ for all $j$ in one layer; then encode $A$. If target $j$ now reads $d_{j+1},d_{j+2},\dots,d_{j+m-1}$ (indices mod $m$) in this order, it holds $a_j\oplus b_j,a_{j+1}\oplus b_j,\dots$, and so visits all its pairs. With $H(j)=h-\floor{j/(\alpha-1)}\geq0$, target $j$ reads wire $w\neq j$ in round
+\begin{equation}
+ t=w-j+H(j)\ \text{ if } w>j,\qquad t=w-j+H(j)+m+l+h\ \text{ if } w<j.\label{eq:time}
+\end{equation}
+We call these the first and second turn. All rounds lie in $1,\dots,N$ with $N=m-1+l+2h$. For fixed $w$, the round is strictly decreasing in $j$ within each turn, and the first turn ends no later than round $w+h$, while the second starts no earlier than round $w+h+l+1$. So no wire is read twice in a round, and the reads of each target occur in the required cyclic order. The traversal is therefore correct whenever each read finds the exact difference $d_w$ on wire $w$.
+
+Two kinds of free slots remain on wire $w$.
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \emph{Idle run}: rounds $w+h+1,\dots,w+h+l$.
+\item \emph{Holes}: within a turn, put $p=h-(t-w)$ (first turn) or $p=h+m+l+h-(t-w)$ (second turn). By~\eqref{eq:time} the occupied values are $p=j+\floor{j/(\alpha-1)}$, which are never congruent to $\alpha-1$ modulo $\alpha$. Any round with $p\equiv\alpha-1\pmod\alpha$ is free.
+\end{itemize}
+
+\subsection{Moving the break during the traversal}
+Suppose wire $e$ holds a label $z$ outside the span of the differences, and every other $A$ wire $i$ holds $d_i$. We move the break to $f=e+s_q$ in the rounds $t_0,\dots,t_0+T-1$ with $t_0=f+h+1$. Every wire of $[e,f]$ is in its idle run during these rounds, because $l=S+T\geq s_q+T$. Successive relocations do not overlap in time, because their starts differ by the next step, which is at least $s\geq T$.
+
+The $s_q-1$ wires strictly between $e$ and $f$ serve as accumulators; they are not clean and are restored.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item \emph{Read} ($\alpha$ rounds). Add each outside difference $d_x$, $x\notin[e,f]$, to one accumulator.
+\item \emph{Exchange} ($2\lambda+1$ rounds). Fold the accumulators to a root in $\lambda$ rounds. During the last two of them, apply $\cx(e,f)$ and then $\cx(f,e)$; now $e$ holds $d_f$ and $f$ holds $z\oplus d_f$. The root holds the sum of all differences except $d_e$ and $d_f$, which equals $d_e\oplus d_f$. One CX from the root to $e$ leaves $d_e$ on $e$. Unfold in $\lambda$ rounds.
+\item \emph{Unread} ($\alpha$ rounds). Repeat the additions of step 1, which restores the accumulators.
+\end{enumerate}
+The label $z\oplus d_f$ on $f$ is again outside the span of the differences.
+
+\textbf{Free slots for the outside reads.} Write $\tau=t-t_0$, so reading happens at $\tau\in[0,\alpha-1]$ and unreading at $\tau\in[T-\alpha,T-1]$. Each residue class modulo $\alpha$ has exactly one round in both phases. We give every outside wire a class such that both its rounds are free.
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \emph{Right side}, $x=f+i$ with $i\geq1$: take the class of $i$. In the first turn $p=i-1-\tau\equiv\alpha-1$, so each of the two rounds is a hole if $p\geq0$ and lies in the idle run otherwise.
+\item \emph{Left side}, $x=e-i$ with $i\geq1$; put $i'=i-(S-s_q)\geq0$. The idle run of $x$ covers exactly the values $\tau\leq T-1-i'$. If $i'<\alpha$, take the class of $T-1-i'$: the unread at $\tau=T-1-i'$ and the read both lie in the idle run. If $i'\geq\alpha$, take the class of $h+m+T-i'$. In the second turn $p=h+m+T-1-i'-\tau\equiv\alpha-1$, so each round is a hole or lies in the idle run.
+\end{itemize}
+\textbf{Capacity.} Within a class, different wires need different accumulators. The right side puts at most $\ceil{n_R/\alpha}$ wires in a class, where $n_R$ is the number of wires on the right. The near left wires ($i'<\alpha$) have distinct classes and add at most one. The remaining $n_L$ left wires add at most $\ceil{n_L/\alpha}$. Since $n_R+n_L\leq m-1-s_q$, a class has fewer than $(m-1-s)/\alpha+3$ wires, which by~\eqref{eq:cond} is at most $s-1\leq s_q-1$.
+
+\textbf{Correct controls.} Relocations are disjoint in time, so an outside wire holds its exact difference when it is read or unread. Wires of $[e,f]$ are not used by the traversal during the relocation. An intermediate break $f$ is created from round $f+h+1$ on, and the next relocation, which removes it, ends by round $f+h+S+T=f+h+l$; so $f$ carries a wrong label only inside its own idle run. Break $0$ has no first turn, and break $m-1$ has no second turn. Hence every traversal read finds the exact difference.
+
+\subsection{Restoration, depth and count}
+After round $N$, target $j$ holds $b_j\oplus a_{j-1}$, wire $i<m-1$ holds $d_i$, and wire $m-1$ holds $a_0\oplus\bigoplus_{q=1}^K d_{e_q}$. Adding the differences $d_i$, $1\leq i\leq m-2$, that are not breaks gives $a_{m-1}$ on that wire; a fold, one CX and an unfold do this in depth at most $2L+1$. The rotated prefix circuit on the wire order $m-1,0,1,\dots,m-2$ decodes $A$, and one layer removes $a_{j-1}$ from every target. All wires are restored.
+
+The stages take $1$, $2L$, $N$, $2L+1$, $2L$ and $1$ layers, hence
+\begin{equation}
+ D\leq m+l+2h+6L+2.\label{eq:finite}
+\end{equation}
+Take $K=\floor{(m-1)/(\sqrt{2m}+c\log_2 m)}$ with a sufficiently large constant $c$, and $\alpha=\floor{(s-2\lambda-1)/2}$. Then $s=\sqrt{2m}+O(\log m)$, condition~\eqref{eq:cond} holds for all large $m$, $T=s-O(1)$, $l=2\sqrt{2m}+O(\log m)$ and $2h=2\sqrt{2m}+O(\log m)$, which gives the depth bound.
+
+The prefix circuit has $F(m)=2m-\operatorname{popcount}(m)-\floor{\log_2 m}-1$ gates. Entry, traversal and exit use $m(m+1)$ gates, encoding and decoding $2F(m)$, each relocation $2m-3$, and the final correction $2(m-1-K)-1$. So this construction uses exactly
+\begin{equation}
+ C=m^2+3m+2F(m)+K(2m-5)-3\label{eq:count}
+\end{equation}
+gates, which is $m^2+O(m^{3/2})$ because $K=\Theta(\sqrt m)$.\hfill$\qed$
+
+\section{Lower bound for fixed cyclic reads}
+\begin{theorem}\label{thm:lower}
+Let $m\geq3$. Consider $W$ consecutive CX layers in which the $m$ labels of register $A$ are always a basis of the span of $a_0,\dots,a_{m-1}$ and change only by CX gates inside $A$. Suppose each of the $m$ cyclic differences $d_i$ is the exact control label of an $A\to B$ CX at least $m-1$ times. Then $H=W-(m-1)$ satisfies $(H+1)(H+2)\geq2m$, that is
+\[
+ W\;\geq\;m-1+\ceil{\frac{\sqrt{8m+1}-3}{2}}\;=\;m+\sqrt{2m}-O(1).
+\]
+\end{theorem}
+Arbitrary intermediate sums are allowed, a difference may sit on any wire, and reads may come in any order. The traversal of Section~2 satisfies the hypotheses. General bipartite parity coverage need not.
+\begin{proof}
+The labels of $A$ are independent, so each difference is on at most one wire and is read at most once per layer. Thus $H\geq0$ and each difference is unread in at most $H$ layers. Let $G$ be the number of $\cx$ gates inside $A$, and let $k_t$ be the number of differences absent at the start of layer $t$. The $mW$ wire slots of $A$ contain at least $m(m-1)$ reads, and each gate inside $A$ takes two others, so
+\begin{equation}
+ 2G\leq mH,\qquad \sum_t k_t\leq mH.\label{eq:G}
+\end{equation}
+Any $H+1$ consecutive layers contain a read of every difference. There are $m-1$ such windows. Fix the window starting at layer $t$, let $G_t$ be its number of gates inside $A$, and consider the graph on the wires of $A$ whose edges are these gates. Write each difference in the basis given by the labels at the start of the window. The $m$ differences sum to zero and every proper subset is independent, so $k_t\geq1$, and each of the $m-k_t$ wires initially holding a difference occurs in the expansion of at least one absent difference. That absent difference is read later in the window, so the wire lies in the component of the wire where it is read.
+
+If $k_t\geq2$, an absent difference is not in the span of the initially present ones, so each such component also contains a wire that did not initially hold a difference. A component with $p$ initially present wires then has at least $p$ edges, and $G_t\geq m-k_t$. If $k_t=1$, the absent difference is the sum of all $m-1$ present ones, whose wires lie in one component, and $G_t\geq m-2$. In both cases $G_t\geq m-1-k_t$.
+
+Each gate lies in at most $H+1$ windows. Summing over the windows and using~\eqref{eq:G},
+\[
+ \frac{(H+1)mH}{2}\;\geq\;\sum_t G_t\;\geq\;(m-1)^2-mH,
+\]
+which rearranges to $(H+1)(H+2)\geq2m-2+2/m$. The left side is an even integer, so it is at least $2m$.
+\end{proof}
+Together with Theorem~\ref{thm:upper}, the minimum depth under these hypotheses has additive order $\Theta(\sqrt m)$. This is not a lower bound of that order for~\eqref{eq:bracket}: networks that change which differences are needed, use $B\to A$ gates, or otherwise avoid the fixed cyclic reads are not covered.
+
+\section{Finite sizes}
+Table~\ref{tab:depth} lists as-soon-as-possible (ASAP) dependency depths of generated gate lists, computed in software. They are not hardware measurements.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{no ancilla} & one ancilla\\
+\cmidrule(lr){2-6}\cmidrule(l){7-7}
+$m$ & Direct & Batching~\cite{xupc} & Serial break & Explicit overlap & Greedy overlap & Cyclic~\cite{cyclic}\\
+\midrule
+64&128&612&141&158&136&87\\
+128&256&1085&243&251&225&155\\
+256&512&1772&420&411&380&287\\
+512&1024&2989&747&717&674&547\\
+1024&2048&4876&1360&1287&1242&1063\\
+\bottomrule
+\end{tabular}
+\caption{CX depth, all-to-all connectivity, all inputs restored. The last column uses a different workspace budget.}
+\label{tab:depth}
+\end{table}
+
+\textbf{How the columns are generated.} The batching column uses batch size $\ceil{\sqrt m}$ without tuning or merging of fan-outs. Its overhead dominates at these sizes, which does not contradict its asymptotic guarantee. The explicit overlap column is the construction of Section~2 with $(K,\alpha)=(3,5),(4,9),(8,10),(10,19),(16,25)$. The greedy column is a heuristic scheduler based on the same idea with fixed steps $13,22,26,40,67$. It is shallower at these five sizes, but we have no proof for all sizes and no claim that these steps are optimal. At $m=1024$ the explicit schedule has $1{,}088{,}405$ CX and the greedy one $1{,}086{,}515$. A second generator, written from the proof with a different accumulator assignment, has the same counts and ASAP depths 157 and 250 at $m=64$ and $128$.
+
+\textbf{Where the schedules help.} In a scan of $m=20,\dots,160$ the explicit schedule was shallower than Direct at every $m\geq117$ and at no smaller $m$; the bound~\eqref{eq:finite} itself is below $2m$ from $m=146$ in this range. In a scan of even $m=60,\dots,112$ the greedy schedule was first shallower at $m=76$, equal at $78$, and shallower at every even $m$ from $80$. These are observations for the tested sizes. At small sizes Direct is preferable by depth, and if one clean wire is available the Cyclic schedule is shallower than both overlapped schedules at every size in Table~\ref{tab:depth}.
+
+\textbf{Checks.} Exact label simulation over $\F$ confirmed all $m^2$ pairs and full restoration for every circuit in Table~\ref{tab:depth}, for 3019 further parameter choices of the explicit schedule, and for 1047 cases built by the second generator. Eight deliberately damaged circuits were rejected. The window inequality was tested on random traces. Full unitaries with random phases were compared at $m=2,3,4$ for Direct, Cyclic, batching and the serial break; the overlapped schedules need larger $m$, and their phases follow from the label check. The checks support the implementation and do not replace the proofs. Code and instructions accompany this note.
+
+\textbf{Small cases.} The minimum depths for $m=2$ and $m=3$ are 4 and 6 with zero, one or two clean ancillas~\cite[Table~2]{cyclic}, so Direct is optimal there. An exhaustive search written for this note confirms both values without ancillas. For $m=4$ the known bracket is $7\leq D_{\min}\leq8$ with at most one clean ancilla.
+
+\section{Related work and open problem}
+Dreier et al.~\cite{dreier} develop Parity Twine networks for connectivity-aware synthesis, including all-pairs schedules. Xu, Liu and Li~\cite{xu} use adjacent-difference encodings, moving list positions, and encoding and decoding overlapped with exchanges to produce all two-body parities on restricted topologies. These are close precedents for the representation and for the overlap. Here the task is complete bipartite coverage with all-to-all CX and restored positions. Cao et al.~\cite{cao} prove the count bound $|E|+|V|-1$ for restored networks of connected graphs, which is $m^2+2m-1$ here; the leading count $m^2$ is therefore not a novelty of this note.
+
+Maslov and Zindorf~\cite[Sec.~2.1]{maslov} give logarithmic depth for complete rectangular CZ patterns and depth at most $\max\{\floor{r/2},\floor{s/2}\}+2\max\{\ceil{\log_2 r},\ceil{\log_2 s}\}$ for a general binary $r\times s$ CZ rectangle. Their mixed CX/CZ model exploits cancellation of Clifford phases and need not visit every weighted parity label, so these bounds do not apply to our task. Moore and Nilsson~\cite{moore} established the copying technique behind the workspace trade-off in~\cite{cyclic}. Dutta and Sarkar~\cite{dutta} prove that for generic angles the size of the Walsh support bounds rotation and two-qubit counts from below in a matrix-model compilation problem; their objective is count rather than the depth studied here.
+
+Our searches found no equivalent result for this bipartite depth problem. They were not exhaustive, and we claim no priority. The main open question is whether an ancilla-free network of depth $m+O(\log m)$ exists. By Theorem~\ref{thm:lower}, such a network would have to depart from fixed cyclic reads.
+
+\paragraph{Acknowledgement.} I thank Chengzhuo Xu for sharing the unpublished batching construction, which motivated the moving break; it is described here with permission. This does not imply co-authorship, endorsement or review.
+
+\paragraph{Author contribution and AI disclosure.} The author initiated and directed the research, selected the research questions, and provided computational resources. The construction, proofs, code, checks and manuscript were developed with substantial assistance from Claude (Anthropic) and ChatGPT (OpenAI), and cross-checked by the two systems. The work has not undergone independent human expert review. The author takes responsibility for the final text and claims.
+
+\begin{thebibliography}{9}\small
+\bibitem{cyclic} M. Bulavkin, Cyclic parity schedules and depth bounds for restored bipartite phase layers, preprint, version 1.0 (2026), \href{https://doi.org/10.5281/zenodo.25721325}{doi:10.5281/zenodo.25721325}.
+\bibitem{xupc} C. Xu, private communication, December 2026; unpublished batching construction, described with permission.
+\bibitem{dreier} F. Dreier et al., Connectivity-aware Synthesis of Quantum Algorithms (2025), \href{https://arxiv.org/abs/2501.14020}{arXiv:2501.14020}; IEEE QCE 2025, \href{https://doi.org/10.1109/QCE65121.2025.10362}{doi:10.1109/QCE65121.2025.10362}.
+\bibitem{xu} C. Xu, Z. Liu, Z. Li, Connectivity-Aware Synthesis for Low-Depth Generation of All Two-Body Parities (2026), \href{https://arxiv.org/abs/2612.25005v1}{arXiv:2612.25005v1}.
+\bibitem{cao} Y. Cao et al., Toward Minimum Graphic Parity Networks (2025), \href{https://arxiv.org/abs/2509.10070}{arXiv:2509.10070}.
+\bibitem{maslov} D. Maslov, B. Zindorf, Depth Optimization of CZ, CNOT, and Clifford Circuits, IEEE Trans. Quantum Eng. 3 (2022), \href{https://doi.org/10.1109/TQE.2022.3180900}{doi:10.1109/TQE.2022.3180900}, \href{https://arxiv.org/abs/2201.05215v2}{arXiv:2201.05215v2}.
+\bibitem{moore} C. Moore, M. Nilsson, Parallel Quantum Computation and Quantum Codes, SIAM J. Comput. 31, 799--815 (2001), \href{https://arxiv.org/abs/quant-ph/9808027}{arXiv:quant-ph/9808027}.
+\bibitem{dutta} A. Dutta, N. Sarkar, Sum-of-squares compilation of matrix-model dynamics for NISQ and fault-tolerant hardware (2026), \href{https://arxiv.org/abs/2610.04731}{arXiv:2610.04731}.
+\end{thebibliography}
+\end{document}
