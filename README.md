@@ -8,7 +8,7 @@ Part of the Temporal Compensator Engine (TCE) research project on resource-effic
 
 ## Results
 
-The main paper of release 2.0 is [Count–depth–ancilla trade-offs in complete bipartite parity networks](papers/complete_bipartite/paper.pdf). It treats two regimes that must not be mixed.
+The main paper of release 2.0 is [Count–depth–ancilla trade-offs in complete bipartite parity networks](papers/complete_bipartite/paper.pdf), [doi:10.5281/zenodo.25895474](https://doi.org/10.5281/zenodo.25895474). It treats two regimes that must not be mixed.
 
 **Fixed p, growing r.** Write C_min = pr + r + 2p - 2.
 
@@ -88,4 +88,4 @@ The constructions, proofs, code and text were developed with substantial assista
 
 ## Licence and citation
 
-Code: MIT ([LICENSE](LICENSE)). Papers, reports and other text: CC BY 4.0 ([LICENSE-TEXT](LICENSE-TEXT)). To cite, see [CITATION.cff](CITATION.cff).
+Code: MIT ([LICENSE](LICENSE)). Papers, reports and other text: CC BY 4.0 ([LICENSE-TEXT](LICENSE-TEXT)). To cite the paper of release 2.0, use [doi:10.5281/zenodo.25895474](https://doi.org/10.5281/zenodo.25895474); details are in [CITATION.cff](CITATION.cff).

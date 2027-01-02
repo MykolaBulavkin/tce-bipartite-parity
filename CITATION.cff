@@ -15,6 +15,8 @@ preferred-citation:
     - family-names: Bulavkin
       given-names: Mykola
   year: 2027
+  doi: 10.5281/zenodo.25895474
+  url: "https://doi.org/10.5281/zenodo.25895474"
   license: CC-BY-4.0
   notes: "Preprint, version 1.0"
 references:
