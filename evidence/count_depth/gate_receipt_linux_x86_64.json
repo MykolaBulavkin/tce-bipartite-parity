@@ -1,0 +1,130 @@
+{
+ "machine": "x86_64",
+ "python": "3.13.18",
+ "results": {
+  "count K(2,2)=8, lower": {
+   "expected": [
+    "feasible=False"
+   ],
+   "ok": true,
+   "output_tail": "K(2,2) ancillas=0 C=7: feasible=False  (forward states 2679, backward 626)\n",
+   "seconds": 0.0
+  },
+  "count K(2,2)=8, upper": {
+   "expected": [
+    "feasible=True"
+   ],
+   "ok": true,
+   "output_tail": "K(2,2) ancillas=0 C=8: feasible=True  (forward states 2679, backward 2679)\n",
+   "seconds": 0.0
+  },
+  "count K(2,3)=11, lower": {
+   "expected": [
+    "feasible=False"
+   ],
+   "ok": true,
+   "output_tail": "K(2,3) ancillas=0 C=10: feasible=False  (forward states 140271, backward 140271)\n",
+   "seconds": 1.4
+  },
+  "count K(2,3)=11, upper": {
+   "expected": [
+    "feasible=True"
+   ],
+   "ok": true,
+   "output_tail": "K(2,3) ancillas=0 C=11: feasible=True  (forward states 680801, backward 140271)\n",
+   "seconds": 7.3
+  },
+  "depth K(2,2)=4, lower": {
+   "expected": [
+    "feasible=False"
+   ],
+   "ok": true,
+   "output_tail": "K(2,2) a=0 C<=8 D<=3: feasible=False states 391/25\n",
+   "seconds": 0.0
+  },
+  "depth K(2,2)=4, lower, one ancilla": {
+   "expected": [
+    "feasible=False"
+   ],
+   "ok": true,
+   "output_tail": "K(2,2) a=1 C<=8 D<=3: feasible=False states 2001/53\n",
+   "seconds": 0.0
+  },
+  "depth K(2,2)=4, upper": {
+   "expected": [
+    "feasible=True"
+   ],
+   "ok": true,
+   "output_tail": "K(2,2) a=0 C<=8 D<=4: feasible=True states 391/391\n",
+   "seconds": 0.0
+  },
+  "depth K(2,3)=8, program 1, lower": {
+   "expected": [
+    "feasible=0"
+   ],
+   "ok": true,
+   "output_tail": "K(2,3) C<=11 D<=7 feasible=0 (half states 219914/25292)\n",
+   "seconds": 0.4
+  },
+  "depth K(2,3)=8, program 2": {
+   "expected": [
+    "\"depth_cap\":7,\"status\":\"unsat\"",
+    "\"depth_cap\":8,\"status\":\"sat\""
+   ],
+   "ok": true,
+   "output_tail": "{\"r\":3,\"count_cap\":11,\"depth_cap\":1,\"status\":\"unsat\",\"forward_entries\":1,\"backward_entries\":10}\n{\"r\":3,\"count_cap\":11,\"depth_cap\":2,\"status\":\"unsat\",\"forward_entries\":10,\"backward_entries\":10}\n{\"r\":3,\"count_cap\":11,\"depth_cap\":3,\"status\":\"unsat\",\"forward_entries\":10,\"backward_entries\":154}\n{\"r\":3,\"count_cap\":11,\"depth_cap\":4,\"status\":\"unsat\",\"forward_entries\":154,\"backward_entries\":154}\n{\"r\":3,\"count_cap\":11,\"depth_cap\":5,\"status\":\"unsat\",\"forward_entries\":154,\"backward_entries\":2180}\n{\"r\":3,\"count_cap\":11,\"depth_cap\":6,\"status\":\"unsat\",\"forward_entries\":2180,\"backward_entries\":2180}\n{\"r\":3,\"count_cap\":11,\"depth_cap\":7,\"status\":\"unsat\",\"forward_entries\":2180,\"backward_entries\":18507}\n{\"r\":3,\"count_cap\":11,\"depth_cap\":8,\"status\":\"sat\",\"count\":11,\"layers\":[[[4,0],[1,3]],[[1,4]],[[4,0],[1,2]],[[0,3],[1,4]],[[0,2]],[[1,0]],[[0,3]],[[0,2]]]}\n",
+   "seconds": 0.0
+  },
+  "depth K(2,4)=9, program 1, lower": {
+   "expected": [
+    "feasible=0"
+   ],
+   "ok": true,
+   "output_tail": "K(2,4) C<=14 D<=8 feasible=0 (half states 6179020/6179020)\n",
+   "seconds": 31.3
+  },
+  "depth K(2,4)=9, program 2": {
+   "expected": [
+    "\"depth_cap\":8,\"status\":\"unsat\"",
+    "\"depth_cap\":9,\"status\":\"sat\""
+   ],
+   "ok": true,
+   "output_tail": "{\"r\":4,\"count_cap\":14,\"depth_cap\":1,\"status\":\"unsat\",\"forward_entries\":1,\"backward_entries\":13}\n{\"r\":4,\"count_cap\":14,\"depth_cap\":2,\"status\":\"unsat\",\"forward_entries\":13,\"backward_entries\":13}\n{\"r\":4,\"count_cap\":14,\"depth_cap\":3,\"status\":\"unsat\",\"forward_entries\":13,\"backward_entries\":338}\n{\"r\":4,\"count_cap\":14,\"depth_cap\":4,\"status\":\"unsat\",\"forward_entries\":338,\"backward_entries\":338}\n{\"r\":4,\"count_cap\":14,\"depth_cap\":5,\"status\":\"unsat\",\"forward_entries\":338,\"backward_entries\":8422}\n{\"r\":4,\"count_cap\":14,\"depth_cap\":6,\"status\":\"unsat\",\"forward_entries\":8422,\"backward_entries\":8422}\n{\"r\":4,\"count_cap\":14,\"depth_cap\":7,\"status\":\"unsat\",\"forward_entries\":8422,\"backward_entries\":131331}\n{\"r\":4,\"count_cap\":14,\"depth_cap\":8,\"status\":\"unsat\",\"forward_entries\":131331,\"backward_entries\":131331}\n{\"r\":4,\"count_cap\":14,\"depth_cap\":9,\"status\":\"sat\",\"count\":14,\"layers\":[[[0,2]],[[0,3],[4,1]],[[4,0]],[[1,0]],[[0,2],[4,1]],[[0,3],[1,5]],[[5,0],[1,2]],[[1,5]],[[5,0],[1,3]]]}\n",
+   "seconds": 8.3
+  },
+  "depth K(2,5)=11, program 2": {
+   "expected": [
+    "\"depth_cap\":10,\"status\":\"unsat\"",
+    "\"depth_cap\":11,\"status\":\"sat\""
+   ],
+   "ok": true,
+   "output_tail": "{\"r\":5,\"count_cap\":17,\"depth_cap\":1,\"status\":\"unsat\",\"forward_entries\":1,\"backward_entries\":7}\n{\"r\":5,\"count_cap\":17,\"depth_cap\":2,\"status\":\"unsat\",\"forward_entries\":7,\"backward_entries\":7}\n{\"r\":5,\"count_cap\":17,\"depth_cap\":3,\"status\":\"unsat\",\"forward_entries\":7,\"backward_entries\":101}\n{\"r\":5,\"count_cap\":17,\"depth_cap\":4,\"status\":\"unsat\",\"forward_entries\":101,\"backward_entries\":101}\n{\"r\":5,\"count_cap\":17,\"depth_cap\":5,\"status\":\"unsat\",\"forward_entries\":101,\"backward_entries\":2340}\n{\"r\":5,\"count_cap\":17,\"depth_cap\":6,\"status\":\"unsat\",\"forward_entries\":2340,\"backward_entries\":2340}\n{\"r\":5,\"count_cap\":17,\"depth_cap\":7,\"status\":\"unsat\",\"forward_entries\":2340,\"backward_entries\":48141}\n{\"r\":5,\"count_cap\":17,\"depth_cap\":8,\"status\":\"unsat\",\"forward_entries\":48141,\"backward_entries\":48141}\n{\"r\":5,\"count_cap\":17,\"depth_cap\":9,\"status\":\"unsat\",\"forward_entries\":48141,\"backward_entries\":676110}\n{\"r\":5,\"count_cap\":17,\"depth_cap\":10,\"status\":\"unsat\",\"forward_entries\":676110,\"backward_entries\":676110}\n{\"r\":5,\"count_cap\":17,\"depth_cap\":11,\"status\":\"sat\",\"count\":17,\"layers\":[[[0,4],[1,3]],[[5,0],[1,2]],[[5,1]],[[1,0]],[[0,3],[5,1]],[[0,2]],[[0,4],[6,1]],[[1,0]],[[6,0]],[[0,3],[6,1]],[[0,2],[1,4]]]}\n",
+   "seconds": 87.7
+  },
+  "second checker": {
+   "expected": [
+    "\"strictSeparationR193Through10000\": true"
+   ],
+   "ok": true,
+   "output_tail": "{\n  \"count\": {\n    \"min\": 829,\n    \"cut\": 829,\n    \"noAnc\": 747,\n    \"large\": 51\n  },\n  \"reverse\": 2405,\n  \"cases\": 829,\n  \"total\": 4810,\n  \"literalCounterexample\": {\n    \"C\": 32,\n    \"D\": 20,\n    \"beta\": 2,\n    \"eta\": 16,\n    \"interiorBirths\": [\n      3,\n      4,\n      5,\n      9,\n      10,\n      11,\n      12\n    ]\n  },\n  \"rows\": [\n    {\n      \"p\": 2,\n      \"r\": 256,\n      \"kind\": \"min\",\n      \"C\": 770,\n      \"D\": 389,\n      \"cap\": 389\n    },\n    {\n      \"p\": 2,\n      \"r\": 256,\n      \"kind\": \"cut\",\n      \"C\": 772,\n      \"D\": 262,\n      \"cap\": 262\n    },\n    {\n      \"p\": 3,\n      \"r\": 120,\n      \"kind\": \"min\",\n      \"C\": 484,\n      \"D\": 189,\n      \"cap\": 189\n    },\n    {\n      \"p\": 3,\n      \"r\": 120,\n      \"kind\": \"cut\",\n      \"C\": 486,\n      \"D\": 129,\n      \"cap\": 129\n    },\n    {\n      \"p\": 3,\n      \"r\": 120,\n      \"kind\": \"noAnc\",\n      \"C\": 486,\n      \"D\": 183,\n      \"cap\": 186\n    },\n    {\n      \"p\": 4,\n      \"r\": 120,\n      \"kind\": \"min\",\n      \"C\": 606,\n      \"D\": 193,\n      \"cap\": 193\n    },\n    {\n      \"p\": 4,\n      \"r\": 120,\n      \"kind\": \"cut\",\n      \"C\": 608,\n      \"D\": 130,\n      \"cap\": 130\n    },\n    {\n      \"p\": 4,\n      \"r\": 120,\n      \"kind\": \"noAnc\",\n      \"C\": 608,\n      \"D\": 193,\n      \"cap\": 196\n    },\n    {\n      \"p\": 8,\n      \"r\": 256,\n      \"kind\": \"min\",\n      \"C\": 2318,\n      \"D\": 413,\n      \"cap\": 413\n    },\n    {\n      \"p\": 8,\n      \"r\": 256,\n      \"kind\": \"cut\",\n      \"C\": 2320,\n      \"D\": 274,\n      \"cap\": 274\n    },\n    {\n      \"p\": 8,\n      \"r\": 256,\n      \"kind\": \"noAnc\",\n      \"C\": 2320,\n      \"D\": 414,\n      \"cap\": 416\n    },\n    {\n      \"p\": 16,\n      \"r\": 1024,\n      \"kind\": \"min\",\n      \"C\": 17438,\n      \"D\": 1597,\n      \"cap\": 1597\n    },\n    {\n      \"p\": 16,\n      \"r\": 1024,\n      \"kind\": \"cut\",\n      \"C\": 17440,\n      \"D\": 1058,\n      \"cap\": 1058\n    },\n    {\n      \"p\": 16,\n      \"r\": 1024,\n      \"kind\": \"noAnc\",\n      \"C\": 17440,\n      \"D\": 1518,\n      \"cap\": 1520\n    }\n  ],\n  \"strictSeparationR193Through10000\": true\n}\n",
+   "seconds": 3.2
+  },
+  "table of examples equals the recorded one": {
+   "ok": true
+  },
+  "verify": {
+   "expected": [
+    "ALL CHECKS PASSED"
+   ],
+   "ok": true,
+   "output_tail": "K_(p,r): 20000 random circuits, 1520 at the minimum count, 6 charged four-labels; path circuits p<=r<=20\nK_(2,r): schedules for 5<=r<=300; proof audited on 8457 circuits {(0, 1): 2155, (1, 0): 2111, (1, 1): 2044, (0, 0): 2147}, 280 with v=0, 7651 with a mixed odd label\nK_(p,r), fixed p: three schedules for 2<=p<=7; 1973 random circuits at the minimum count, 1973 with overlapping edges, 2796 double layers, 330 circuits with early and late ones; 4000 circuits above it, 4000 with good leaves; circuits with an extra label on a leaf wire: 0\nK_(2,r), one ancilla: 3r+4 gates and depth r+4 for 2<=r<=300\nnegative controls: 1000 of 1000 damaged schedules rejected\np,r,C_min,depth_min_lower,depth_min_circuit,depth_plus2_no_ancilla,depth_plus2_one_ancilla,direct_count,direct_depth\n2,64,194,99,99,,68,256,128\n2,256,770,387,387,,260,1024,512\n3,120,484,174,189,172,127,720,240\n3,256,1028,378,393,354,263,1536,512\n4,256,1286,375,397,360,265,2048,512\n8,256,2318,363,413,384,273,4096,512\n8,1024,9230,1515,1565,1408,1041,16384,2048\nALL CHECKS PASSED\n",
+   "seconds": 22.1
+  }
+ },
+ "summary": {
+  "failed": [],
+  "passed": 15,
+  "seconds": 166,
+  "skipped": []
+ }
+}

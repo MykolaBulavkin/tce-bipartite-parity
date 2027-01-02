@@ -1,15 +1,25 @@
 {
  "name": "tce-bipartite-parity",
- "version": "1.0.0",
+ "version": "2.0.0",
  "sha256": {
   ".gitignore": "c8dae7fc3b58ce1940f2e3f4c469783eaab97231e186c71f870edf615f4ac295",
-  "CITATION.cff": "e4c6d7373cdbf62e572ec5f0ac1887ba7d7b734f216f2231d768e5635123a8a4",
+  "CITATION.cff": "41b59aa321ba4c608fb8f3458e10132658ac655e0785e7161d594ea31d9aeae4",
   "LICENSE": "8daeb9f8c91746931016d0e2281e3aae56e625893796e96fd1cbda47ddf996ef",
   "LICENSE-TEXT": "5a646d9e95498c898729442a91e1b13bfd55f274a98135b85892840a9f20429d",
-  "README.md": "de7174b21c05b90bcfa92d960627a3c5e951092bc3509357de502b818d8a67aa",
+  "README.md": "1a7b797e3150342a3059e28968aebc3ac0b71dc70507fb3d8d0db69937f6d37d",
+  "RELEASE_NOTES.md": "2e7f4b1699157ad1759e7bc5631442912d2579f001e2151c2b46795dee7ca5a8",
+  "evidence/count_depth/examples.csv": "ec77b033a6cb8170923e078afdfd18eac6412686ddc96e6ffbb465901338fa0a",
+  "evidence/count_depth/gate_receipt_linux_x86_64.json": "e2e35c83332ac3465707e8989ce6896fd63d51c1a5fcc44c3839a943115f10f7",
   "evidence/parity/comparison_4_1024.csv": "134c151d4ca585591fc8d5768891c551858feec7c8d3b30410b2b9ebea22ea8c",
   "evidence/parity/gate_output_author_machine.txt": "93e969e523a94a5ad6c6bca7ce23977d003915075298a8b87984587107f2c0ce",
   "evidence/parity/gate_receipt_linux_x86_64.json": "b621810ac03b70ddec8cc1a4ea156bf6196d22dd92a159eeea8df3b0d1fed76f",
+  "experiments/count_depth/check_schedules.mjs": "6e88687d1e5278d5d36a082ec25a79ea8aa9b350ddd1be11e996821ef0a38223",
+  "experiments/count_depth/gate.py": "0be37fb574b6ae9c000285d0a2a8b6748f104d757f3c824a0bb22e8b19b3e822",
+  "experiments/count_depth/searches/count_search.py": "d7643f31faec070b2d04322ad12ad7eb4c7d424d00a87b9ba34d97564bebdc8a",
+  "experiments/count_depth/searches/depth_search.py": "f1deb64df0765e55061fed2a229cb48825c37e1418bfded53d1ecf58ae6321cf",
+  "experiments/count_depth/searches/two_hub_depth.cpp": "d4d57ef2d08f041554636d5b4b792c8cad28ef971da0cb9901d87d22a9b21ce9",
+  "experiments/count_depth/searches/two_hub_depth_symmetric.cpp": "a070483ca22141be8e812fe9c6ce7ce2f654cca0c161c5870f80d973eb0c29ed",
+  "experiments/count_depth/verify.py": "e3df3339ebe127fa43e8447413bf45eadec115314694f08458ca8130b72f989b",
   "experiments/parity/audits/explicit_overlap_audit.py": "bb963938a3002dfb2c054088a40723f8227a122ace68f53c3a26e48ddcb6caff",
   "experiments/parity/audits/serial_moving_break_audit.py": "44465a9560a1736662e1407ab6dd60be433ecc812ee93f87a5023d092b068467",
   "experiments/parity/audits/window_bound_check.py": "2689ecb00dc9a9ee7c2f0ef62054fd9ecd40e1180bb5d45d922221ba5ba9da44",
@@ -26,6 +36,8 @@
   "experiments/parity/unitary_check.py": "19dbd682b4475346a7de9a7b5ae4ed14ea160bd7b598ade568b19c4e2d2f0fc0",
   "papers/ancilla_free/note.pdf": "0bb859c16130129d42aba33ae0c75247b481506c7e1c025c69aa3a90c91c2510",
   "papers/ancilla_free/note.tex": "978e6358446a3e1eb5fce361c3413901f4c260c459d989004038c05a779f744e",
+  "papers/complete_bipartite/paper.pdf": "7d4ec5b7008cd5b5bb966f5501ec5e839dbf431b71ed62de71a53718c664b1bc",
+  "papers/complete_bipartite/paper.tex": "1d01c35138e87795d8ffac581a478e9fe3889af3d2a342ea31c06d54b14417eb",
   "reports/negative_results.md": "35be88483f629d30c7cad2e2969a792bb6c6384c182bc33918f1b666e70daaa0"
  }
 }

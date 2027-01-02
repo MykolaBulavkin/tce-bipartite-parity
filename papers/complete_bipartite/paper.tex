@@ -1,0 +1,635 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[small]{titlesec}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\cx}{\mathrm{CX}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\title{\vspace{-1.3em}\textbf{Count--depth--ancilla trade-offs\\ in complete bipartite parity networks}}
+\author{Mykola Bulavkin\\ \small Independent researcher}
+\date{Preprint, version 1.0, January 2027}
+\hypersetup{pdftitle={Count-depth-ancilla trade-offs in complete bipartite parity networks},pdfauthor={Mykola Bulavkin}}
+\begin{document}
+\maketitle
+{\centering\footnotesize \copyright\ 2027 Mykola Bulavkin. Text licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. No independent expert has reviewed this work.\par}
+\begin{abstract}
+We study CNOT (CX) circuits on two registers of $p\leq r$ bits, with all-to-all connectivity, in which each of the $pr$ parities $a_i\oplus b_j$ appears on some wire and every wire is restored at the end. Such circuits implement layers of independently weighted pair-parity phases. We prove that the minimum CX count is exactly $pr+r+2p-2$ for any number of clean ancillas; a circuit with this count was known. At the minimum count the minimum depth is $\frac32r+O_p(1)$ for every fixed $p\geq2$, and exactly $\lceil 3r/2\rceil+3$ for $p=2$ and $r\geq5$. Two more gates and one clean ancilla reduce it to $r+O_p(1)$, and for fixed $p$ and large $r$ one more gate cannot do this. Two more gates without ancillas give at most $\frac43r+O_p(1)$ for $p\geq3$, with the optimal leading constant for $p=3$. For two registers of equal size $m$ we then put depth first: an explicit ancilla-free circuit has depth at most $m+4\sqrt{2m}+O(\log m)$ with $m^2+O(m^{3/2})$ gates, and in a restricted model with fixed cyclic reads $m+\sqrt{2m}-O(1)$ layers are necessary. The best lower bound we know for unrestricted ancilla-free circuits is $m+3$, for $m\geq3$.
+\end{abstract}
+
+\section{Introduction}
+Two registers hold the bits $a_1,\dots,a_p$ and $b_1,\dots,b_r$. A network of CX gates is to make each of the $pr$ parities $a_i\oplus b_j$ appear on some wire at some time and to return every wire to its initial value. A phase gate placed where $a_i\oplus b_j$ occurs contributes the phase $\theta_{ij}(a_i\oplus b_j)$. So one such network implements a layer of $pr$ independently weighted pair-parity phases on arbitrary data, as it occurs between two groups of variables in Ising-type cost functions. In the terms of Amy, Azimzadeh and Mosca~\cite{amy} it is a parity network; in those of Cao, Lu, Nie, Sun and Tian~\cite{cao} it is a graphic parity network for the complete bipartite graph $K_{p,r}$.
+
+We ask how many CX gates are needed, how deep a circuit with that number must be, and what additional gates and clean ancillas buy. Throughout $p\leq r$, $C$ is the CX count, $D$ the CX depth, and $C_{\min}=pr+r+2p-2$.
+
+\textbf{Count first} (Sections~\ref{sec:count}--\ref{sec:budget}).
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item The minimum count is exactly $C_{\min}$, with any number of clean ancillas (Theorem~\ref{thm:kqr}).
+\item For $p=2$ and $r\geq5$ the minimum depth at this count is exactly $\ceil{3r/2}+3$ (Theorem~\ref{thm:k2r}). For every fixed $p\geq2$ it is $\frac32r+O_p(1)$ (Theorem~\ref{thm:fixedp}).
+\item With $C_{\min}+2$ gates and one clean ancilla the depth drops to $r+O_p(1)$. With $C_{\min}+1$ gates it stays at least $(1+\frac1p)r-O_p(1)$, whatever the number of clean ancillas. So for fixed $p$ exactly two additional gates are needed to reach the leading constant $1$ (Theorem~\ref{thm:budget}).
+\end{itemize}
+For example, for $p=2$ and $r=256$ the minimum depth is $387$ with $770$ gates, while $772$ gates and one clean ancilla allow depth $260$.
+
+\textbf{Depth first} (Section~\ref{sec:square}). For $p=r=m$ an explicit circuit without ancillas has depth at most $m+4\sqrt{2m}+O(\log m)$ and $m^2+O(m^{3/2})$ gates (Theorem~\ref{thm:upper}). In a restricted model the term of order $\sqrt m$ is necessary (Theorem~\ref{thm:lower}).
+
+\textbf{Two different regimes.} The two parts must not be mixed. The depth asymptotics in Theorems~\ref{thm:k2r}--\ref{thm:budget} are for \emph{fixed} $p$ and $r\to\infty$; their additive terms grow with $p$, and they do not determine the depth when $p$ grows with $r$. Theorems~\ref{thm:upper} and~\ref{thm:lower} are for $p=r=m$ and do not bound the number of gates from below; the circuit of Theorem~\ref{thm:upper} uses more gates than the minimum $m^2+3m-2$ by a term of order $m^{3/2}$. Theorem~\ref{thm:kqr} and Proposition~\ref{prop:kqrdepth} hold for all $2\leq p\leq r$, in both regimes. Table~\ref{tab:regimes} keeps the regimes apart.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+CX count & Clean ancillas & Best known depth\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Fixed $p\geq2$, $r\to\infty$}}\\
+$C_{\min}$ & any number & $\frac32r+O_p(1)$, leading constant optimal\\
+$C_{\min}+1$ & any number & between $(1+\frac1p)r-O_p(1)$ and $\frac32r+O_p(1)$\\
+$C_{\min}+2$ & $0$, $p\geq3$ & $\frac43r+O_p(1)$, leading constant optimal for $p=3$\\
+$C_{\min}+2$ & $1$ & $r+O_p(1)$, leading constant optimal\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Square case $p=r=m\to\infty$, count not fixed in advance}}\\
+$m^2+O(m^{3/2})$ & $0$ & $m+4\sqrt{2m}+O(\log m)$; at least $m+3$ is necessary\\
+see~\cite{cyclic} & $1$ & $m+O(\log m)$, earlier note; at least $m+3$ is necessary\\
+\bottomrule
+\end{tabular}
+\caption{Count, ancillas and depth in the two regimes. In the upper part at most the given number of gates is allowed, and $O_p(1)$ is bounded by a constant that depends on $p$. The bound $m+3$ holds for $m\geq3$. For $C_{\min}+1$ gates and $p=2$ the lower bound has leading constant $\frac32$ and is attained.}\label{tab:regimes}
+\end{table}
+
+Table~\ref{tab:status} states what we found about the status of the results in the literature.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{0.50\linewidth}p{0.44\linewidth}@{}}
+\toprule
+Statement & Status\\
+\midrule
+$C\geq E+R$ (Lemma~\ref{lem:parity}), here $pr+p+r-1$ & Known: Cao et al.~\cite{cao}. Closely related parity arguments are in~\cite{laif,mazhang,qian}.\\
+Circuit with $pr+r+2p-2$ gates & Follows from Cao et al.~\cite{cao}.\\
+Minimum count $pr+r+2p-2$ (Thm.~\ref{thm:kqr}) & Immediate for $p=1$; follows from~\cite{cao,laif} for $p=2$ without ancillas. Lower bound otherwise not found.\\
+Count--depth inequality (Prop.~\ref{prop:kqrdepth}) & Not found.\\
+Depth at the minimum count (Thms.~\ref{thm:k2r},~\ref{thm:fixedp}) & Not found.\\
+Depth with $k$ additional gates (Thm.~\ref{thm:budget}) & Not found. The circuits combine known tools.\\
+Ancilla-free depth $m+O(\sqrt m)$ for $K_{m,m}$ (Thm.~\ref{thm:upper}) and the bound for fixed cyclic reads (Thm.~\ref{thm:lower}) & First posted in version 1.0.0 of~\cite{ancfree}. The construction was motivated by an unpublished one of Xu~\cite{xupc}. Not found elsewhere.\\
+$D\geq m+3$ for $K_{m,m}$, at most one clean ancilla & Earlier note~\cite{cyclic}.\\
+\bottomrule
+\end{tabular}
+\caption{Results and literature status on 2 January 2027. ``Not found'' reports the outcome of a search (Section~\ref{sec:related}); it is not a claim of priority.}\label{tab:status}
+\end{table}
+
+\textbf{Scope.} The lower bounds concern CX networks that make every required parity appear as a whole label and restore every wire in place. They do not cover diagonal operators whose special angles make some parities unnecessary, native two-qubit phase gates, measurement, ancillas in an unknown state, or outputs in permuted positions. The ratio of two depths is not a ratio of running times or fidelities on a device; we make no claim about routing, noise or hardware.
+
+\section{Model and counting identities}\label{sec:model}
+Labels are vectors over $\F$. There are $n=p+r$ \emph{data wires}. They initially hold distinct unit vectors, which we also denote by $a_1,\dots,a_p$ and $b_1,\dots,b_r$; we write $A$ and $B$ for the two sets. There may be any number of \emph{clean ancillas}, further wires with initial label $0$. A CX with control label $Q$ replaces the target label $P$ by $P+Q$. We call $P+Q$ the \emph{output} of the gate. Gates in one layer act on disjoint wires, and the depth $D$ counts layers of CX gates only. A circuit is \emph{restored} if at the end every wire, ancillas included, holds its initial label. Without ancillas the labels on the wires are a basis at all times; with ancillas they may be dependent.
+
+The \emph{requirements} are the labels $a_i+b_j$, that is, the edges of $K_{p,r}$. Each must occur at least once on some wire. Intermediate labels are arbitrary. By a \emph{restored circuit for $K_{p,r}$} we mean a restored circuit in which every requirement occurs. Write
+\[
+ E=pr,\qquad R=p+r-1=\rk\{a_i+b_j\},\qquad E-R=(p-1)(r-1),\qquad s=C-E-R .
+\]
+We call $s$ the \emph{excess}.
+
+A CX whose control has label $0$ changes no label. Deleting it preserves coverage and restoration and does not increase the count or the depth. So in all proofs of lower bounds we assume that there are no such gates; a circuit with the minimum count contains none anyway. Then every gate changes the label of its target.
+
+An \emph{occurrence} of a label is a maximal time interval during which it stays on one wire. Every occurrence other than an initial one is the output of exactly one gate. A label is \emph{even} or \emph{odd} according to its Hamming weight. Requirements are even. The initial and final labels are odd on the data wires and $0$ on the ancillas.
+
+For each requirement we \emph{mark} one of its occurrences. A gate is \emph{marked--marked} if both the target occurrence it ends and the one it creates are marked, and \emph{unmarked--unmarked} if neither is. Let $J$ and $L$ be the numbers of these gates. Let $U$ be the number of even outputs that are not marked; repeated occurrences of requirements and outputs $0$ count here. Let $O$ be the number of odd outputs.
+
+\begin{lemma}\label{lem:parity}
+For any number of clean ancillas,
+
+$C=E+U+O$ with $O\geq R$. Hence $C\geq E+R$, that is $s\geq0$, and $U\leq s$.
+\end{lemma}
+\begin{proof}
+The first identity holds because the marked occurrences are $E$ distinct even outputs. Let $F$ be the number of gates that turn an odd target into an even output, and $G'$ the number that turn an even target into an odd output. Each wire ends with the label with which it started, and in particular with the same parity, so $F=G'$. Consider the span of all even labels that have appeared so far. At the start it is $0$, since the only even initial label is the $0$ of the ancillas. An even output with an even target has an even control, so it lies in the span already present. Only the $F$ gates of the first kind can enlarge the span, each by at most one dimension. At the end the span contains all requirements, so $F\geq R$. Therefore $O\geq G'=F\geq R$, and $s=U+(O-R)\geq U$.
+\end{proof}
+
+\begin{lemma}\label{lem:marked}
+$J-L=2E-C=E-R-s$. The control label of a marked--marked gate is the sum of the two requirements it connects, and an unordered pair of requirements is connected by at most one marked--marked gate.
+\end{lemma}
+\begin{proof}
+A marked occurrence is neither initial nor final, so exactly one gate creates it and exactly one ends it. Counting these incidences gives $2E=2J+(C-J-L)$. The second statement is the definition of CX. For the third, each requirement has a single marked occurrence, so two requirements can be consecutive on a wire at most once.
+\end{proof}
+
+The bound $C\geq E+R$ of Lemma~\ref{lem:parity} is that of~\cite{cao}, who prove it by a connectivity argument for every connected graph with $E$ edges and $R+1$ vertices. The use of parity and of the span of even labels also appears, independently, in the LAIF entry~\cite{laif}. Ma and Zhang~\cite{mazhang} count births, returns and the span of the births in the same way for the set of all non-zero even labels. Qian~\cite{qian} states the general form: if all required labels $S$ are even, then $C\geq|S|+\rk S$ for restored circuits without ancillas, with the same argument. We use the lemma for the additional information $U\leq s$: the number of auxiliary even labels is bounded by the excess.
+
+\section{Exact count}\label{sec:count}
+\begin{theorem}\label{thm:kqr}
+For $1\leq p\leq r$ and any number of clean ancillas, the minimum CX count of a restored circuit for $K_{p,r}$ is
+\[
+ C_{\min}=pr+r+2p-2 ,
+\]
+that is, the minimum excess is $s=p-1$. It is attained without ancillas.
+\end{theorem}
+\begin{proof}
+\emph{Upper bound.} Add $a_1$ to all wires of $B$. For $i=p,p-1,\dots,2$ apply a CX from wire $a_{i-1}$ to wire $a_i$, which then holds $a_{i-1}+a_i$. For $i=2,\dots,p$ add this label to all wires of $B$, so that they hold $a_i+b_j$. Undo the encoding and add $a_p$ to all wires of $B$. This takes $r+(p-1)+(p-1)r+(p-1)+r$ gates.
+
+\emph{Lower bound.} Order the gates of the circuit in a sequence and mark the first occurrence of each requirement. Let $\mathcal K$ be the set of occurrences of non-zero even labels that are not requirements. Each of them is an unmarked even output, so $|\mathcal K|\leq U\leq s$. The control of a marked--marked gate is the sum of two requirements, so it is $a+a'$, $b+b'$ or $a+a'+b+b'$, and its occurrence belongs to $\mathcal K$. For $\kappa\in\mathcal K$ let $u(\kappa)$ be the number of marked--marked gates it controls, so $J=\sum_\kappa u(\kappa)$. By Lemma~\ref{lem:marked}, $u(\kappa)$ is at most the number of pairs of requirements with sum $\kappa$, which is $r$ for $a+a'$, $p$ for $b+b'$, and $2$ for $a+a'+b+b'$. Labels of any other form control no marked--marked gate.
+
+Let $r\geq4$. We show
+\begin{equation}
+ J\leq(r-1)|\mathcal K|+L .\label{eq:amort}
+\end{equation}
+Only a label $\kappa$ of weight two can have $u(\kappa)=r$. Let $g$ be the gate that creates this occurrence.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[(i)] If $g$ does not end a marked occurrence, then $g$ is unmarked--unmarked. The one unit above $r-1$ is charged to $g$, and hence to $L$.
+\item[(ii)] Let $g$ end the marked occurrence of $e$, and let its control be a requirement $e'$. Then $\kappa=e+e'$, and both $e$ and $e'$ have occurred before $g$. A later marked--marked gate creates the first occurrence of a requirement, so it does not connect $e$ and $e'$. Hence $u(\kappa)\leq r-1$.
+\item[(iii)] Let $g$ end the marked occurrence of $e$, and let its control $c=e+\kappa$ not be a requirement. Then $\kappa$ and $e$ are disjoint, because otherwise $c$ would be a requirement. So $c$ has weight four, with three vertices on one side and one on the other. It lies in $\mathcal K$ and controls no marked--marked gate. We charge the one unit to this occurrence of $c$. The gates that charge it end marked occurrences of different requirements $e$ contained in $c$, and there are only three of these. So $c$ receives at most $3\leq r-1$ units.
+\end{itemize}
+This proves \eqref{eq:amort}. With $J-L=E-R-s$ and $|\mathcal K|\leq s$ it gives $(p-1)(r-1)\leq rs$. Since $p\leq r$, we have $(p-1)(r-1)/r>p-2$, and so $s\geq p-1$.
+
+Let $r\leq3$. For $p=1$ there is nothing to prove. For $p\geq2$ the bound $u(\kappa)\leq r$ gives $(p-1)(r-1)\leq(r+1)s$, hence $s\geq1$, which suffices for $p=2$. For $p=r=3$ suppose $s\leq1$. Then $|\mathcal K|\leq1$, and case (iii), which needs two elements of $\mathcal K$, does not arise. So $J\leq2|\mathcal K|+L\leq2+L$, whereas $J-L=4-s\geq3$, a contradiction.
+\end{proof}
+Two cases were known. For $p=1$ the graph is a star and the bound is $E+R$. For $p=2$ without ancillas the lower bound $3r+2=E+R+1$ follows from~\cite{laif}, where it is shown that a connected triangle-free graph with a cycle has no network with $E+R$ gates, and the circuit is noted in~\cite{cao}. In general the circuit is not new either: $K_{p,r}$ together with a path on $A$ is a perfect cancellation graph, and a perfect network for it, given by~\cite{cao}, has $pr+(p-1)+(p+r-1)$ gates. The theorem says that nothing cheaper exists, and that clean ancillas do not help. The general bound $E+R$ gives only $pr+p+r-1$ here, which is $p-1$ less than the minimum.
+
+\subsection{A first bound for count and depth together}
+\begin{proposition}\label{prop:kqrdepth}
+Let $p\geq2$. Every restored circuit for $K_{p,r}$, with any number of clean ancillas, satisfies
+\[
+ (D-2)\,s\geq(p-1)(r-1).
+\]
+In particular $D\geq r+1$ at the minimum count, and for fixed $p\geq2$ depth $O(\log r)$ requires $s=\Omega(r/\log r)$.
+\end{proposition}
+\begin{proof}
+In a circuit of two layers all requirements are created in the first layer, which creates at most $p<pr$ of them; so $D\geq3$. Use the notation of the previous proof, with a sequence of the gates compatible with the layers. Let $\kappa\in\mathcal K$ be created in layer $t$. The occurrence is ended by a later gate, and the gates it controls lie in distinct layers strictly between. So $u(\kappa)\leq D-t-1$. If the gate that creates $\kappa$ ends a marked occurrence, then $t\geq2$ and $u(\kappa)\leq D-3$. Otherwise that gate is unmarked--unmarked and $u(\kappa)\leq D-2$. Summing, $J\leq(D-3)|\mathcal K|+L$, so $(p-1)(r-1)-s\leq(D-3)s$.
+\end{proof}
+For $p=r=m\geq3$ and at most one clean ancilla, the bound $D\geq m+3$ of~\cite{cyclic}, which holds for every count, is stronger at the minimum count. In the other direction, Section~\ref{sec:square} gives an ancilla-free circuit with $C=m^2+O(m^{3/2})$ and $D=m+O(\sqrt m)$.
+
+\section{Two hubs: exact depth at the minimum count}\label{sec:two}
+For $p=2$ we determine the minimum depth at the minimum count $3r+2$.
+\begin{theorem}\label{thm:k2r}
+Let $D_r$ be the minimum depth of a restored circuit for $K_{2,r}$ with $3r+2$ gates and any number of clean ancillas. Then
+\[
+ D_r=\ceil{\frac{3r}2}+3\qquad\text{for every }r\geq5 .
+\]
+\end{theorem}
+Write $a,a'$ for the two hubs, $b_1,\dots,b_r$ for the leaves and $\delta=a+a'$.
+
+\textbf{Upper bound.} Let first $r\geq6$. Let $g=\floor{(r-2)/2}\geq2$ and $k=\ceil{(r-2)/2}$. Divide the leaves into $x_1,\dots,x_g$, $y_1,\dots,y_k$ and two more, $\sigma$ and $\tau$. We write $u\to v$ for a CX from wire $u$ to wire $v$.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+Layers & Gates & Effect\\\midrule
+$2$ & $a\to x_i$ and $a'\to y_i$, for $i=1,2$ & first loads\\
+$1$ & $a\to a'$ & wire $a'$ holds $\delta$\\
+$g-2$ & $a\to x_i$ and $a'\to x_{i-2}$, for $i=3,\dots,g$ & load, and $a+x\mapsto a'+x$\\
+$3$ & $\sigma\to a$ and $a'\to x_{g-1}$; \ $a'\to a$; \ $\sigma\to a$ and $a'\to x_g$ & wire $a$: $a+\sigma,\ a'+\sigma,\ a'$\\
+$k-2$ & $a\to y_i$ and $a'\to y_{i-2}$, for $i=3,\dots,k$ & load, and $a'+y\mapsto a+y$\\
+$3$ & $\tau\to a$ and $a'\to y_{k-1}$; \ $a'\to a$; \ $\tau\to a$ and $a'\to y_k$ & wire $a$: $a'+\tau,\ a+\tau,\ a$\\
+$1$ & $a\to a'$ & wire $a'$ holds $a'$\\
+$k$ & $a'\to x_i$ and $a\to y_i$ & restore the leaves
+\end{tabular}
+\end{center}
+All requirements occur and all wires are restored. The gates number $3(r-2)+6+2=3r+2$, and the layers $g+2k+6=r+4+k=\ceil{3r/2}+3$.
+
+For $r=5$ let the leaves be $y_1,y_2,y_3,\sigma,\tau$. The following $11$ layers, separated by bars, contain $17$ gates:
+\[
+\begin{array}{@{}l@{}}
+ a'\to y_1,\,\sigma\to a\ |\ a'\to y_2\ |\ a'\to y_3\ |\ \sigma\to a'\ |\ a\to a'\ |\ a'\to y_1,\,\sigma\to a\ |\ a'\to y_2,\,a\to\tau\ |\\[2pt]
+ a'\to y_3,\,a\to y_1\ |\ \tau\to a',\,a\to y_2\ |\ a\to\tau\ |\ \tau\to a',\,a\to y_3 .
+\end{array}
+\]
+Wire $a'$ holds $\delta$ after layer $5$; layers $6$ to $8$ add it to $y_1,y_2,y_3$, and layers $9$ to $11$ remove it with the help of $\tau$.
+
+\textbf{Structure at the minimum count.} Let $r\geq5$ and $C=3r+2$, so $s=1$ and $J-L=r-2\geq3$. Then $\mathcal K$ is not empty, so $U=1$ and $O=R$: there is exactly one unmarked even output, a non-zero label that is not a requirement. It controls all $J\geq3$ marked--marked gates. By the numbers of pairs above it must be $\delta$. So each requirement occurs exactly once, $\delta$ occurs exactly once, and $0$ is never an output. In the proof of Lemma~\ref{lem:parity} we now have $O=G'=F=R=r+1$. So there are three kinds of gates:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item $r+1$ \emph{births}: target and control are odd, the output is even;
+\item $r+1$ \emph{deaths}: the target is even, the control and the output are odd;
+\item $r$ gates with even target, control and output.
+\end{itemize}
+Clean ancillas are idle: the last gate with an ancilla as target would have output $0$, and a gate whose control is an untouched ancilla would repeat the label of its target, creating a second occurrence of an even label or an odd output from an odd target. So we may assume that there are none, and that the labels on the $r+2$ wires are independent.
+
+Let layers $t_0$ and $t_1$ contain the gates that create and end the occurrence of $\delta$. Put $\beta=1$ if $\delta$ is created by a birth and $\gamma=1$ if it is ended by a death, and $\beta=0$, $\gamma=0$ otherwise. If $\beta=0$, then $\delta$ is the sum of the two requirements $a+b_\sigma$, $a'+b_\sigma$ of one leaf $\sigma$, one of which survives the gate. If $\gamma=0$, a requirement of some leaf $\tau$ is added to $\delta$ and gives the other requirement of $\tau$. Of the $r$ even gates, the other $r-2+\beta+\gamma$ are marked--marked with control $\delta$; we call them \emph{flips}. Every flip connects the two requirements of one leaf, so each leaf has at most one flip. The leaves $\sigma$ and $\tau$ have none, and they are different, since both requirements of $\sigma$ exist before $t_0$ and the second one of $\tau$ is created in $t_1$. By the number of flips, every other leaf has exactly one; we call these leaves \emph{ordinary}. An ordinary leaf has one birth, then its flip, then one death. Both requirements of $\sigma$ are created by births, and so is the first one of $\tau$.
+
+The flips use the same wire as control, so they lie in distinct layers strictly between $t_0$ and $t_1$. Hence
+\begin{equation}
+ t_1-t_0\geq r-1+\beta+\gamma .\label{eq:tt}
+\end{equation}
+There is no death in layers $1,\dots,t_0$, and no birth in layers $t_1,\dots,D$. Indeed the deaths of ordinary leaves follow their flips, the surviving requirement of $\sigma$ is used as a control in $t_0$, and the first one of $\tau$ exists until $t_1$; the births of ordinary leaves precede their flips, and the others were located above. Odd outputs come from deaths only. So up to and including the time after layer $t_0$ every odd label is an initial one, on its own wire. The reversed circuit also has $3r+2$ gates and the same structure, with $(t_0,\beta)$ and $(t_1,\gamma)$ exchanged. So from the time before layer $t_1$ on, every odd label is an initial one, on its own wire.
+
+Call a leaf $j$ \emph{live} at a given time if $a+b_j$ or $a'+b_j$ is on some wire. By the above, the live times of each leaf form one interval.
+
+\begin{lemma}\label{lem:frozen}
+\textup{(a)} Consider the gates in a sequence compatible with the layers. Before the first requirement of leaf $j$ is created, no gate has wire $b_j$ as target. \textup{(b)} At every time when leaf $j$ is not live, wire $b_j$ holds the label $b_j$.
+\end{lemma}
+\begin{proof}
+All even outputs lie in the span of the outputs of the births, by the proof of Lemma~\ref{lem:parity}. These are $r+1$ vectors and the span has dimension $r+1$, so they are independent. Each is a requirement or $\delta$, that is, an edge on the vertex set $A\cup B$. Consider at any time the graph formed by the births so far. We claim that each odd label, when projected to the components of this graph (the coordinate of a component is the sum of the coordinates of its vertices), is a single unit vector. This holds initially. A death preserves it, because its even target projects to $0$ and its output projects like its control. In a birth, the output is not in the span of the earlier births, so the projections of its two inputs are different units. The new edge joins these two components, and the claim holds for the new graph.
+
+(a) Suppose a gate has target $b_j$ before the first requirement of leaf $j$ is created, and take the first such gate. Its target label is the initial one, $b_j$, which is odd, so the gate is a birth. Its output is a requirement of another leaf or $\delta$, so its control contains the coordinate $b_j$. But $b_j$ is an isolated vertex of the graph of births, so the target and the control both project to its unit vector. We have just seen that this is impossible.
+
+(b) Before the live interval this is (a), and after it this is (a) for the reversed circuit.
+\end{proof}
+
+\textbf{The wire of $\delta$.} A birth of a requirement in one of the layers $1,\dots,t_0$ has two initial labels as inputs, a hub and a leaf $b_j$, and its output stays on the wire of that hub or on wire $b_j$. So if $\beta=0$, the gate that creates $\delta$ has as target a requirement of $\sigma$ on wire $a$, $a'$ or $b_\sigma$. If $\beta=1$, its inputs are the initial labels $a$ and $a'$. Thus $\delta$ is on wire $a$, $a'$ or $b_\sigma$, the last only for $\beta=0$. By reversal it is on wire $a$, $a'$ or $b_\tau$, the last only for $\gamma=0$. Since $\sigma\neq\tau$ when both exist, $\delta$ is on a hub wire. By symmetry let this be wire $a'$.
+
+\begin{lemma}\label{lem:hubwire}
+At all times between the gates that create and end $\delta$, in a sequence compatible with the layers:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[\textup{(a)}] wire $b_j$ holds $b_j$ or a requirement of leaf $j$, for every $j$;
+\item[\textup{(b)}] wire $a$ holds a requirement or an odd label, and its label has exactly one hub coordinate.
+\end{itemize}
+Every birth and every death in the layers $t_0+1,\dots,t_1-1$ has wire $a$ as target or control. The number $v$ of flips with target wire $a$ is even.
+\end{lemma}
+\begin{proof}
+Order the gates so that the other gates of layer $t_0$ come before the gate that creates $\delta$, and those of layer $t_1$ after the gate that ends it. When $\delta$ has been created, every odd label is an initial one on its own wire, and a requirement of leaf $j$ is on wire $b_j$ or on a hub wire. Wire $a'$ holds $\delta$. This gives (a) and (b) at this time. Moreover the hub coordinate of wire $a$ is $a$: either the wire holds its initial label, or that label was the target of one birth, whose control was a leaf. By reversal, the hub coordinate of wire $a$ is also $a$ just before $\delta$ is ended.
+
+Between these times each live leaf has exactly one requirement present, since two are present only for $\sigma$ before $t_0$ and for $\tau$ after $t_1$. We go through the gates in order.
+
+\emph{Flip.} It exchanges the two requirements of one leaf on one wire. It keeps (a) and (b), and if its target is wire $a$, it changes the hub coordinate of this wire.
+
+\emph{Birth} of a requirement of leaf $x$. By (a), the odd labels are single leaves $b_y$ on their own wires and possibly the label of wire $a$. The output has a hub coordinate, so wire $a$ is one of the two wires and has an odd label; the other wire is some $b_y$ with label $b_y$. Leaf $y$ is not live, because by (a) and (b) its requirement could only be on wire $b_y$ or $a$. If the target is wire $b_y$, then $x=y$, because otherwise $y$ would still not be live after the gate, and its wire would not hold $b_y$, against Lemma~\ref{lem:frozen}(b). So (a) holds after the gate. If the target is wire $a$, its hub coordinate does not change.
+
+\emph{Death} of a requirement $P$ of leaf $x$. Afterwards $x$ is not live. If the target is wire $b_x$, it then holds $b_x$ by Lemma~\ref{lem:frozen}(b). So the control $P+b_x$ is a single hub label, and by (a) it is on wire $a$. If the target is wire $a$, the control is an odd label on another wire, hence some $b_y$. The output is odd and has the same hub coordinate as $P$.
+
+By (a) and (b) there are no other positions for the target. So (a) and (b) persist, and every birth or death involves wire $a$. The hub coordinate of wire $a$ changes exactly at the $v$ flips with target $a$. It is the same at the start and at the end, so $v$ is even.
+\end{proof}
+Lemma~\ref{lem:hubwire} makes no assumption on the weight of the odd label on wire $a$.
+
+\textbf{Counting layers.} Let $N_-=t_0-1$, $N_+=D-t_1$ and $L'=t_1-t_0-1$, so $D=N_-+N_++L'+2$. By \eqref{eq:tt}, $L'\geq r-2+\beta+\gamma$. The births of requirements number $r+1-\beta$ and the deaths $r+1-\gamma$.
+
+We first bound the births in the layers $1,\dots,t_0$. Each of them has an initial hub label as input, so there are at most two in a layer. Let $\beta=0$. Both births for $\sigma$ have the initial label $b_\sigma$ as input. So they are in different layers, the first has a hub wire as target, and this wire has an even label when the second takes place. The second is therefore the only birth in its layer. Layer $t_0$ has at most one birth of a requirement, since the gate that creates $\delta$ uses wire $a'$. This gives at most $2N_--1+1$ births. Now let $\beta=1$. Then the gate that creates $\delta$ uses both hub wires, layer $t_0$ has no birth of a requirement, and there are at most $2N_-$ births. So in both cases there are at most $2N_-$. By reversal there are at most $2N_+$ deaths in the layers $t_1,\dots,D$. By Lemma~\ref{lem:hubwire} the layers between contain at most $L'-v$ births and deaths. Hence
+\begin{equation}
+ 2r+2-\beta-\gamma\leq2(N_-+N_+)+L'-v=2D-4-L'-v,\qquad\text{so}\qquad 2D\geq3r+4+v .\label{eq:work}
+\end{equation}
+If $v\geq2$, then $D\geq\ceil{(3r+6)/2}=\ceil{3r/2}+3$.
+
+\textbf{No flips on wire $a$.} Let $v=0$. Then the hub coordinate of wire $a$ is $a$ throughout the interval. Exactly one of the two requirements of each ordinary leaf $j$ contains $a'$. If it is the first one, it is not born between $t_0$ and $t_1$, as such a birth has wire $a$ as input and gives the hub coordinate $a$. It is not born in layer $t_0$ either, because wire $a'$ is used there by the gate that creates $\delta$. So it is born before layer $t_0$, and wire $a'$ is one of the two wires. By reversal, if it is the second one, it dies after layer $t_1$ in a gate that uses wire $a'$. If $\beta=0$, the birth of $a'+b_\sigma$ also uses wire $a'$ before layer $t_0$, and if $\gamma=0$, the death of $a'+b_\tau$ uses it after layer $t_1$. All these gates lie in different layers. So
+\begin{equation}
+ N_-+N_+\geq(r-2+\beta+\gamma)+(1-\beta)+(1-\gamma)=r,\qquad D\geq r+L'+2\geq2r+\beta+\gamma .\label{eq:zero}
+\end{equation}
+For $r\geq6$ we have $2r\geq\ceil{3r/2}+3$, which completes the proof in this case.
+
+Let $r=5$ and suppose $D\leq10$. Then $v=0$ by \eqref{eq:work}, and \eqref{eq:zero} holds with equality everywhere: $\beta=\gamma=0$, $L'=3$ and $N_-+N_+=5$. So every layer before $t_0$ contains one of the births listed above, which use wire $a'$ with its initial label. The target of the gate that creates $\delta$ is a requirement of $\sigma$ on wire $a'$. It was created by the gate $b_\sigma\to a'$. After this gate the label of wire $a'$ is even, so the gate is in layer $t_0-1$. The other requirement of $\sigma$, which is the control in layer $t_0$, was born earlier. It is not on wire $b_\sigma$, which still holds $b_\sigma$ in layer $t_0-1$. So it is on wire $a$. The gate that creates $\delta$ thus uses both hub wires, and layer $t_0$ has no birth of a requirement. So there are at most $2N_--1$ births in the layers $1,\dots,t_0$, and by reversal at most $2N_+-1$ deaths in the layers $t_1,\dots,D$. In total there are at most $2\cdot5-2+L'=11$ births and deaths of requirements, but there are $2r+2=12$. This contradiction completes the proof of Theorem~\ref{thm:k2r}.\hfill$\qed$
+
+By \eqref{eq:zero}, a circuit with $v=0$ has depth at least $2r$. So for $r\geq8$ every circuit of minimum depth at the minimum count changes the hub coordinate of the other hub wire at least twice, as the schedule above does with $\sigma$ and $\tau$.
+
+The odd label on wire $a$ need not be a single hub. If wire $a'$ holds $\delta$ and wire $a$ holds $a$, the six gates with target $a$ and controls $b_1,a',b_2,b_1,a',b_2$ create all four requirements of two leaves, and the third output is $a'+b_1+b_2$. Such a block occurs in circuits with $3r+2$ gates.
+
+\textbf{Small $r$.} The formula does not hold for $r\leq4$, where $D_2=4$, $D_3=8$ and $D_4=9$. First, clean ancillas are idle at the minimum count $3r+2$ for every $r\geq2$. Suppose one is used. The last gate that has it as target has output $0$. Since $s=1$, this output accounts for $U=1$, and $O=R$. So every other even output is the first and only occurrence of a requirement as an output, and in the proof of Lemma~\ref{lem:parity} every gate with odd target and even output enlarges the span of the even labels. The target and the control of the gate with output $0$ have the same label, which is not $0$. If it is odd, this gate does not enlarge the span. If it is even, two wires hold it at the same time; no wire holds it initially, so it is the output of two gates. Both are impossible. So it suffices to consider circuits without ancillas. For $r=2$ there are $8$ gates on $4$ wires, hence at least $4$ layers, and computing and uncomputing each requirement attains this. For $r=3$ and $4$ the values come from exhaustive searches by computer (Section~\ref{sec:checks}).
+
+\section{A fixed number of hubs at the minimum count}\label{sec:fixed}
+For $p\geq3$ we do not know the exact minimum depth, but its leading constant is the same as for $p=2$.
+\begin{theorem}\label{thm:fixedp}
+Let $p\geq3$ and $r\geq2p+1$, and put $N=r-2(p-1)$. Every restored circuit for $K_{p,r}$ with $C=pr+r+2p-2$ gates and any number of clean ancillas satisfies
+\[
+ D\geq\ceil{\tfrac32N}\geq\tfrac32r-3(p-1).
+\]
+There is such a circuit without ancillas of depth $\ceil{3r/2}+4p-3$. So for every fixed $p\geq2$ the minimum depth at the minimum count is $\frac32r+O_p(1)$.
+\end{theorem}
+For $p=2$ the last statement is Theorem~\ref{thm:k2r}.
+
+\textbf{Upper bound.} For $i=p,p-1,\dots,2$ apply $a_{i-1}\to a_i$; then wire $a_i$ holds $d_i=a_{i-1}+a_i$, and wire $a_1$ holds $a_1$. Divide the leaves into $X$, $Y$ with $\floor{(r-2)/2}$ and $\ceil{(r-2)/2}$ elements and two more, $\sigma$ and $\tau$. Let the wires $a_1,a_2,\dots,a_p$ act in this order as controls on each leaf of $X$, with each leaf starting one layer after the previous one. One layer after the last leaf starts, wire $a_1$ itself becomes the next target: apply $\sigma\to a_1$, then $a_2\to a_1,\dots,a_p\to a_1$, then $\sigma\to a_1$. It passes through $a_1+\sigma,\dots,a_p+\sigma$ and ends with $a_p$. This part has $|X|+p+1$ layers. Do the same with $Y$ and $\tau$ and the controls in the order $a_1,a_p,\dots,a_2$; now wire $a_1$ ends with $a_1$. Undo the encoding. The leaves of $X$ hold $a_p+x$ and those of $Y$ hold $a_1+y$; clear both groups at the same time. Every leaf takes $p+1$ gates and the encoding $2(p-1)$. The number of layers is $2(p-1)+(r-2)+2(p+1)+|Y|=\ceil{3r/2}+4p-3$.
+
+\textbf{Structure.} Let $p\geq3$, $r\geq2p+1$ and $C=C_{\min}$, so $s=p-1$. We use the notation of the proof of Theorem~\ref{thm:kqr}. Let $h$ be the number of elements of $\mathcal K$ of the form $a+a'$. In the proof of \eqref{eq:amort} each of them accounts for at most $r-1$ gates apart from the charges to $L$ and to labels of weight four. Every other element of $\mathcal K$ accounts for at most $\max(p,3)=p$. So $J-L\leq(r-1)h+p(|\mathcal K|-h)$. If $h\leq p-2$, the right side is at most $(r-1)(p-2)+p$, which is less than $J-L=(p-1)(r-2)$ because $r>2p$. Hence $h=p-1=|\mathcal K|=U=s$ and $O=R$. So no output is $0$, no requirement occurs twice, and every other even output is a sum of two hubs; we call these $p-1$ outputs \emph{extra}. As in the case $p=2$, there are $R=p+r-1$ births, whose outputs are independent, and $R$ deaths, and every other gate has even target, control and output. A gate with control label $0$ could be removed, against the minimality of $C$. So clean ancillas are idle, and the labels on the $p+r$ wires are independent.
+
+A \emph{flip} is a marked--marked gate. Its control is an extra label, so it connects two requirements of one leaf. Each leaf has at most $p-1$ flips, and $J\geq J-L=(p-1)(r-2)$. So at most $2(p-1)$ leaves have fewer, and at least $N\geq3$ leaves have exactly $p-1$. We call these \emph{ordinary}. The $p$ requirements of an ordinary leaf $x$ are consecutive labels of one wire. Before the first and after the last of them no even label contains $b_x$. So the first is created by a birth and the last is ended by a death. The controls of the $p-1$ flips are the edges of a Hamiltonian path on $A$, in the order of the path. Since there are only $p-1$ extra labels, they are the edges $\delta_i=v_i+v_{i+1}$ of one path $v_1,\dots,v_p$, each occurs once, and every ordinary leaf uses each of them once. The first and the last requirement of an ordinary leaf $x$ are $v_1+b_x$ and $v_p+b_x$ in some order.
+
+Let $\delta_i$ be created in layer $B_i$ and ended in layer $H_i$. Its flips on ordinary leaves lie in different layers strictly between, so
+\begin{equation}
+ H_i-B_i-1\geq N .\label{eq:life}
+\end{equation}
+Put $\beta=\max B_i$ and $\eta=\min H_i$. If $\beta\geq\eta$, then \eqref{eq:life} for the two edges concerned gives $D\geq2N$. So let $\beta<\eta$.
+
+Lemma~\ref{lem:frozen}(a) holds with the same proof, since the outputs of the births are again independent edges on $A\cup B$. By reversal, no gate has wire $b_j$ as target after the last requirement of leaf $j$ has been ended. The order of the gates within a layer is arbitrary. So in the layer in which the first requirement of leaf $j$ is created no other gate has target $b_j$, and the same holds for the layer in which the last one is ended.
+
+\textbf{Double layers.} An \emph{event} is the birth or the death of an ordinary leaf $x$. Let $v\in\{v_1,v_p\}$ be the hub in the requirement $v+b_x$ that is created or ended. We write $v$ as a sum of labels on wires before the layer:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item for a birth, $v$ is the sum of the two input labels and of the label $b_x$ of wire $b_x$ (if this wire is an input, it cancels);
+\item for a death with target wire $b_x$, $v$ is the label of the control;
+\item for a death on another wire, $v$ is the sum of the target label $v+b_x$ and of the label $b_x$ of wire $b_x$.
+\end{itemize}
+Each sum contains a wire of its own gate whose label has a non-zero part in $A$. The only wire outside its gate that it can contain is $b_x$ with the label $b_x$. So this first wire does not occur in the sum of any other event of the layer, and the vectors $v$ of the events in one layer are independent. Hence a layer has at most two events, and if it has two, they belong to $v_1$ and $v_p$. We call such a layer \emph{double}.
+
+In a double layer the two sums together contain an odd label that does not cancel. For a birth or a death on wire $b_x$ it is the label of the wire just described. For two deaths on other wires these are the labels $b_x$ and $b_y$ of the two leaves. Since the labels on the wires are independent, $v_1+v_p$ is not in the span of the even labels present before the layer. By reversal it is not in the span of the even labels present after it. Now $v_1+v_p=\delta_1+\dots+\delta_{p-1}$. All $\delta_i$ are present before layer $t$ if $\beta<t\leq\eta$, and after it if $\beta\leq t<\eta$. So every double layer $t$ has $t<\beta$ or $t>\eta$.
+
+\begin{lemma}\label{lem:single}
+\textup{(a)} At all times after layer $\beta$ and before layer $\eta$ each leaf has at most one requirement present. If a requirement of leaf $j$ is ended by a death before layer $\eta$, then no requirement of leaf $j$ is present afterwards. \textup{(b)} If $t<\beta$ is a double layer, there is no death in layers $1,\dots,t$.
+\end{lemma}
+\begin{proof}
+(a) Let $n_j$ be the number of births of requirements of leaf $j$, and $q_j$ the number of gates that end a requirement of leaf $j$ and create an extra label; the control of such a gate is a second requirement of leaf $j$. An extra label is not created from an extra label, since the third side of two path edges is not a path edge. So the births number $p+r-1=\sum_jn_j+(p-1)-\sum_jq_j$, that is $\sum_j(n_j-1)=\sum_jq_j$. All these $q_j$ gates lie in layers up to $\beta$, and up to layer $\eta-1$ no extra label is ended. So until then a requirement of leaf $j$ appears by a birth or by a flip of another one, and it disappears without a successor by a death or by one of the $q_j$ gates. If $q_j>0$, consider the time just after the last of these gates. The control requirement is still present, so the births of leaf $j$ up to this time number at least $q_j+1$ plus the number of its deaths so far. Hence $n_j\geq q_j+1$; this holds for $q_j=0$ too. The sum shows that equality holds for every $j$. So when $q_j>0$, all births of leaf $j$ and no death have taken place at this time, and exactly one requirement of leaf $j$ is left. When $q_j=0$, leaf $j$ has a single birth. In both cases only flips and at most one death can follow before layer $\eta$. After such a death no requirement of leaf $j$ appears again, at any later time: the leaf has no birth left, and a gate that turns an extra label into a requirement of leaf $j$ needs another requirement of leaf $j$ as control.
+
+(b) Suppose there is a death in layers $1,\dots,t$, let the first one be in layer $t'$, and consider the gates in order. By (a) it ends the last requirement of a leaf $x$, and since the order within a layer is arbitrary, all $p$ requirements of $x$ have been created in layers before $t'$. Up to the first death, no even label has been replaced by an odd one. A gate with even target and control does not change the span of the even labels present, and a birth enlarges it. So this span contains all sums of two requirements of $x$, in particular $v_1+v_p$, already before layer $t'$. This remains true up to the input of layer $\eta$: births and the other gates with even output do not make the span smaller, and by (a) a death of a leaf $y$ removes the only even label present that contains $b_y$. That label does not occur in the representation of $v_1+v_p$ by the even labels present, which are independent. So $v_1+v_p$ is in the span before layer $t$, and $t$ is not double.
+\end{proof}
+
+\textbf{A long interval without double layers.} Let $t_1$ be the last double layer before $\beta$ and $t_2$ the first one after $\eta$. We claim that some $i$ has $B_i\geq t_1$ and $H_i\leq t_2$.
+
+Suppose first that both $t_1$ and $t_2$ exist, and that the claim is false. Call $\delta_i$ \emph{early} if $B_i<t_1$ and \emph{late} if $H_i>t_2$; so each is early or late. Consider the time just after layer $\beta$. To each $\delta_i$ we assign a wire, which will turn out to be in $A$. If $\delta_i$ is on a wire of $A$, we assign this wire. Otherwise it is on some wire $b_j$. Then wire $b_j$ does not hold $b_j$, so the first requirement of leaf $j$ has been created and its last one has not yet been ended. By Lemma~\ref{lem:single}(a) and its proof all births of leaf $j$ have taken place, so exactly one requirement of leaf $j$ is present. We assign its wire.
+
+Let $\delta_i$ be early. By Lemma~\ref{lem:single}(b) all odd labels up to the time after layer $t_1$ are initial ones on their own wires. So both events of layer $t_1$ are births, with the initial labels $v_1$ and $v_p$ as inputs, and wires $v_1$ and $v_p$ hold these labels before layer $t_1$. If $\delta_i$ is on a wire of $A$, it is there before layer $t_1$, so the wire is not $v_1$ or $v_p$. Let $\delta_i$ be on wire $b_j$. Births up to layer $t_1$ have a hub and a leaf, or two hubs, with their initial labels as inputs, and flips do not move a label to another wire. So $\delta_i$ was not created by a birth; it replaced a requirement of leaf $j$, and every other requirement of leaf $j$ present at that time is on a wire of $A$. Immediately afterwards no odd label contains $b_j$. Until layer $\eta$ this remains true: a new odd label containing $b_j$ would be the output of a death whose target is a requirement of leaf $j$. By Lemma~\ref{lem:single}(a) this death would be final for leaf $j$, and wire $b_j$ would have to hold $b_j$ from then on, but it holds $\delta_i$. So there is no further birth of a requirement of leaf $j$. Hence the requirement of leaf $j$ that is present after layer $\beta$ is on a wire of $A$ that held a requirement of leaf $j$ already before layer $t_1$. This wire is not $v_1$ or $v_p$.
+
+Let $\delta_i$ be late. We show that the assignment is the same just before layer $\eta$. The label $\delta_i$ stays on its wire until then, which settles the case of a wire of $A$. Let $\delta_i$ be on wire $b_j$. All births of leaf $j$ have taken place, all extra labels have been created, and none is ended before layer $\eta$. So until then the only requirement of leaf $j$ can only be flipped or ended by a death. A death would be final, and wire $b_j$ would have to hold $b_j$ from then on, but it holds $\delta_i$. Flips do not move the requirement to another wire, so its wire is the same just before layer $\eta$. (Other leaves may have births between layers $\beta$ and $\eta$.) Now the argument above, applied to the reversed circuit, shows that the assigned wire is in $A$ and is not $v_1$ or $v_p$.
+
+The assigned wires are different: an assigned wire holds either $\delta_i$ itself or the only requirement of leaf $j$, where $\delta_i$ is on wire $b_j$. So $p-1$ different wires of $A$ are none of $v_1$ and $v_p$. There are only $p-2$ such wires, a contradiction.
+
+If only $t_1$ exists, put $t_2=D+1$. Some $\delta_i$ is absent before layer $t_1$, and nothing has been ended by then, so $B_i\geq t_1$. The case of $t_2$ alone is the reversed one. If there is no double layer, put $t_1=0$ and $t_2=D+1$ and take any $i$. This proves the claim.
+
+\textbf{Conclusion.} By \eqref{eq:life} there are at least $N$ layers strictly between $t_1$ and $t_2$, and none of them is double. The $N$ ordinary leaves have $2N$ events. So $2N\leq2D-N$, and $D\geq\frac32N$. This completes the proof of Theorem~\ref{thm:fixedp}.\hfill$\qed$
+
+\section{A few gates above the minimum count}\label{sec:budget}
+We now ask how the depth changes when a fixed number $k$ of additional gates is allowed. We say that an ancilla is \emph{used} if it holds a non-zero label at some time.
+\begin{theorem}\label{thm:budget}
+Let $p\geq2$ and $k\geq0$, and let a restored circuit for $K_{p,r}$ have $C\leq C_{\min}+k$ gates, where $C_{\min}=pr+r+2p-2$.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[\textup{(a)}] If $k\geq1$ and $r\geq2p+k+1$, at most $k-1$ clean ancillas are used.
+\item[\textup{(b)}] If $e$ clean ancillas are used, then
+\[
+ D\geq\frac{p+1}{p+e}\bigl(r-c\bigr),\qquad c=(p-1)+(p+8)(p-1+k).
+\]
+\item[\textup{(c)}] With $C=C_{\min}+2$ gates and one clean ancilla, depth $r+p+2\ceil{p/2}+2$ is possible, and depth $r+4$ for $p=2$.
+\item[\textup{(d)}] For $p\geq3$ and $r\geq\max(p,5)$, with $C=C_{\min}+2$ gates and no ancilla, depth $4\ceil{(r-5)/3}+10p$ is possible.
+\end{itemize}
+\end{theorem}
+Table~\ref{tab:budget} shows what follows for fixed $p$ and large $r$. Two additional gates and one clean ancilla lower the constant from $\frac32$ to $1$, and no number of clean ancillas does better with two additional gates. For $p\geq3$ two additional gates lower the constant even without an ancilla; for $p=3$ the constant $\frac43$ is then exact. For $p=2$ a fixed number of additional gates without ancillas does not change the constant.
+
+\begin{table}[ht]\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Gates and clean ancillas & $p=2$ & $p=3$ & $p\geq4$\\
+\midrule
+$C_{\min}$, any number & $\frac32$ & $\frac32$ & $\frac32$\\
+$C_{\min}+1$, any number & $\frac32$ & between $\frac43$ and $\frac32$ & between $1+\frac1p$ and $\frac32$\\
+$C_{\min}+2$, none & $\frac32$ & $\frac43$ & between $1+\frac1p$ and $\frac43$\\
+$C_{\min}+2$, at least one & $1$ & $1$ & $1$\\
+\bottomrule
+\end{tabular}
+\caption{The limit of (minimum depth)$/r$ for fixed $p$ and $r\to\infty$, or bounds for the lower and upper limits, when at most the given number of gates is allowed.}\label{tab:budget}
+\end{table}
+
+Table~\ref{tab:examples} gives the depths of the circuits for some sizes. For $K_{2,256}$ the exact minimum depth with $770$ gates is $387$; two more gates and one clean ancilla give depth $260$. For $p=3$, two additional gates without an ancilla beat every circuit with the minimum count as soon as $r\geq193$, since then $4\ceil{(r-5)/3}+30<\frac32(r-4)$. For the circuit as generated this already holds at $r=120$: its depth $172$ is less than the lower bound $174$.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}rrrcccrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{$C_{\min}$ gates}&\multicolumn{2}{c}{$C_{\min}+2$ gates}&\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$p$&$r$&$C_{\min}$&lower bound&circuit&no ancilla&one ancilla&Direct: $C$, $D$\\
+\midrule
+$2$&$64$&$194$&$99$&$99$&--&$68$&$256$, $128$\\
+$2$&$256$&$770$&$387$&$387$&--&$260$&$1024$, $512$\\
+$3$&$120$&$484$&$174$&$189$&$172$&$127$&$720$, $240$\\
+$3$&$256$&$1028$&$378$&$393$&$354$&$263$&$1536$, $512$\\
+$4$&$256$&$1286$&$375$&$397$&$360$&$265$&$2048$, $512$\\
+$8$&$256$&$2318$&$363$&$413$&$384$&$273$&$4096$, $512$\\
+$8$&$1024$&$9230$&$1515$&$1565$&$1408$&$1041$&$16384$, $2048$\\
+\bottomrule
+\end{tabular}
+\caption{CX depth for some sizes. The circuits are those of Theorems~\ref{thm:k2r}, \ref{thm:fixedp} and~\ref{thm:budget}, with every gate scheduled as early as possible, which can save a few layers. For $p=2$ the depth at the minimum count is exact. Direct computes and uncomputes each requirement. These are depths of gate lists, not hardware measurements.}\label{tab:examples}
+\end{table}
+
+\begin{proof}[Proof of \textup{(a)}]
+Remove all gates with control label $0$; this changes no label. Let $s\leq p-1+k$ be the excess of the remaining circuit. Each used ancilla is the target of a gate with output $0$, so if $e$ ancillas are used, then $|\mathcal K|+e\leq U\leq s$. By \eqref{eq:amort}, $(p-1)(r-1)-s=J-L\leq(r-1)|\mathcal K|$. For $|\mathcal K|\leq p-2$ this would give $r\leq p+k$. So $|\mathcal K|\geq p-1$ and $e\leq k$.
+
+Suppose $e=k$. Then $s=p-1+k$, $|\mathcal K|=p-1$, $O=R$, exactly $k$ outputs are $0$, and no requirement occurs twice as an output. All elements of $\mathcal K$ are sums of two hubs. For $p\geq3$ this follows as in the proof of Theorem~\ref{thm:fixedp}, now from $(r-1)(p-2)+p<(p-1)(r-2)-k$. For $p=2$ the only element of $\mathcal K$ would otherwise control at most two marked--marked gates and receive no charge, but $J-L=r-2-k\geq3$. Since $J\geq(p-1)(r-2)-k$, at most $2(p-1)+k<r$ leaves have fewer than $p-1$ flips. Any other leaf shows, as before, that the $p-1$ elements of $\mathcal K$ have different labels. So no non-zero even label is the output of two gates. Consider a gate with output $0$. Its target and its control have the same label, which is not $0$. If this label is odd, the gate is a birth whose output does not enlarge the span of the even labels. But $O=R$ implies in the proof of Lemma~\ref{lem:parity} that every birth enlarges it. If the label is even, it occurs on two wires at the same time. Initially no wire has a non-zero even label, so two gates have this output. Both cases are impossible, so $e\leq k-1$.
+\end{proof}
+
+\begin{proof}[Proof of \textup{(b)}]
+Remove the gates with control label $0$ as before, and the unused ancillas. Let $s\leq p-1+k$ be the excess. We show that all but at most $c$ leaves are \emph{good} in the following sense, and then count the gates of good leaves in each layer.
+
+\emph{Complete leaves.} Mark the first occurrence of each requirement. A marked--marked gate whose control is not a sum of two hubs is controlled by one of at most $s$ elements of $\mathcal K$, each of which controls at most $p$ marked--marked gates. So at least $(p-1)(r-1)-s-ps$ marked--marked gates are controlled by sums of two hubs. These connect requirements of the same leaf, at most $p-1$ for each leaf. So for all but at most $(p-1)+(p+1)s$ leaves the first occurrences of the $p$ requirements are consecutive on one wire. Discard the other leaves, and also the at most $s$ leaves that have a requirement with two occurrences.
+
+\emph{First appearance.} Let $V$ be the span of all even labels that have appeared before a given layer. Every odd label then present is congruent modulo $V$ to an initial label: this holds at the start, a gate with odd target and odd output adds an element of $V$, and the output of a death is congruent to its control. So if no even label has contained $b_x$ so far, an odd label containing $b_x$ is congruent to $b_x$, and an odd label contains at most one such $b_x$. An even output therefore contains at most two leaves that no even label contained before its layer. For each leaf $x$ consider the first layer with an even output containing $b_x$. Discard $x$ if in this layer such an output is not a requirement. These outputs number at most $s$, so we discard at most $2s$ leaves. For a remaining leaf $x$ the only even output in that layer that contains $b_x$ is its first requirement, and both inputs of the gate are odd, because no even label contained $b_x$ before. So this gate is a birth. Apply the same argument to the reversed circuit and discard at most $2s$ further leaves. Then the last requirement of each remaining leaf is ended by a death.
+
+\emph{The leaf wire.} Among the leaves that remain, discard $x$ also if wire $b_x$ is the target of a gate in a layer before the first requirement of $x$ is created, or of another gate in the same layer. The first such gate has target label $b_x$. If its output is even, it does not contain $b_x$ by the previous step. So its control is odd and contains $b_x$; it is congruent to $b_x$ modulo $V$, and the output is in $V$. Hence the gate has odd target and odd output, or it is a birth that does not enlarge the span of the even labels. In the notation of Lemma~\ref{lem:parity} there are $O-G'$ gates of the first kind and at most $F-R$ of the second, together at most $O-R\leq s$. So we discard at most $s$ leaves, and for the reversed circuit at most $s$ more. In total we have discarded at most $(p-1)+(p+1)s+7s\leq c$ leaves. The others are good.
+
+\emph{Counting.} A good leaf $x$ has $p+1$ gates in different layers: a birth, $p-1$ gates controlled by sums of two hubs, and a death. Wire $b_x$ holds $b_x$ before the layer of the birth and after the layer of the death, and no other gate of these layers has it as target. To each of the $p+1$ gates we assign a set of wires whose labels before the layer have a non-zero sum in the span of $A$. For births and deaths these are the sets used for double layers in the proof of Theorem~\ref{thm:fixedp}. For the other gates it is the control alone. As there, each set contains a wire of its own gate that is in no other set of the same layer, so the sets of one layer are linearly independent as vectors over $\F$. Now treat the initial labels of the $e$ ancillas as $e$ additional independent variables. Then the labels on all wires are independent, and so are the sums for the different sets. Setting the additional variables to $0$ maps these sums into the $p$-dimensional span of $A$, and the kernel of this map has dimension $e$. So a layer contains at most $p+e$ of these gates. Therefore $(p+1)(r-c)\leq(p+e)D$.
+\end{proof}
+
+\begin{proof}[Proof of \textup{(c)}]
+Let $m=\floor{p/2}$. Put $a_m+a_{m+1}$ on the ancilla with two gates. For $i=m,\dots,2$ apply $a_{i-1}\to a_i$, and for $i=m+1,\dots,p-1$ apply $a_{i+1}\to a_i$. The first sequence has $m-1$ gates, the second $\ceil{p/2}-1$, and they act on different wires. Now $p+1$ wires hold $a_1$, all sums $a_i+a_{i+1}$, and $a_p$. Let them act in the order of the path as controls on every leaf, each leaf starting one layer after the previous one. A leaf $x$ takes the labels $a_1+x,\dots,a_p+x,x$. This takes $r+p$ layers. Then undo the preparation. The preparation has $p$ gates and at most $\ceil{p/2}+1$ layers. So $C=(p+1)r+2p$ and $D\leq r+p+2\ceil{p/2}+2$.
+
+For $p=2$ the preparation and its inverse can overlap with the traversal. Let $z$ be the ancilla. Apply $a_1\to z$ in layer $1$ and $a_2\to z$ in layer $2$. For $i=1,\dots,r$ apply $a_1\to b_i$, $z\to b_i$ and $a_2\to b_i$ in layers $i+1$, $i+2$ and $i+3$. Apply $a_1\to z$ in layer $r+3$ and $a_2\to z$ in layer $r+4$. Every wire is used at most once in each layer, and $z$ holds $a_1+a_2$ in layers $3$ to $r+2$.
+\end{proof}
+
+\begin{proof}[Proof of \textup{(d)}]
+Put $d_i=a_i+a_{i+1}$. Choose five leaves $\sigma,x,x',y,z$ and divide the others into three groups $F,G,H$ with at most $m=\ceil{(r-5)/3}$ elements. In the following table, ``$c_1,\dots,c_l\Rightarrow F$'' means that the wires holding $c_1,\dots,c_l$ act in this order as controls on each leaf of $F$, each leaf starting one layer after the previous one. ``$a_p\mapsto a_1$ with $x$'' means that the wire holding $a_p$ is the target of $x$, of $d_{p-1},\dots,d_1$ and again of $x$. The wire then holds $a_1$, and the requirements of $x$ have occurred on it. The other steps of this kind are analogous; in steps 9 and 11, where wire $a_{p-1}$ changes between $a_{p-1}$ and $a_1$, the controls between the two gates of the leaf are $d_{p-2},\dots,d_1$ and $d_1,\dots,d_{p-2}$.
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+Step & Gates & Layers\\\midrule
+1 & $a_{i+1}\to a_i$ for $i=2,\dots,p-1$; wire $a_i$ holds $d_i$ & $p-2$\\
+2 & $a_1\Rightarrow F$ \ and \ $a_p,d_{p-1},\dots,d_2\Rightarrow G$ & $m+p-2$\\
+3 & $\sigma\to a_1$; \ $a_p,d_{p-1},\dots,d_2\to\sigma$; \ $\sigma\to a_1$; wire $a_1$ holds $d_1$, wire $\sigma$ holds $a_2+\sigma$ & $p+1$\\
+4 & $d_1\Rightarrow G$ \ and \ $a_p,d_{p-1},\dots,d_2\Rightarrow H$ & $m+p-2$\\
+5 & $a_p\mapsto a_1$ with $x$, on wire $a_p$ & $p+1$\\
+6 & $d_1,\dots,d_{p-1}\Rightarrow F$ \ and \ $a_1\Rightarrow G$, which restores $G$ & $m+p-2$\\
+7 & $a_1\mapsto a_p$ with $x'$, on wire $a_p$ & $p+1$\\
+8 & $a_p\to a_{p-1}$; wire $a_{p-1}$ holds $a_{p-1}$ & $1$\\
+9 & $a_{p-1}\mapsto a_1$ with $y$, on wire $a_{p-1}$ & $p$\\
+10 & $d_1,a_1\Rightarrow H$, which restores $H$, \ and \ $a_p\Rightarrow F$, which restores $F$ & $m+1$\\
+11 & $a_1\mapsto a_{p-1}$ with $z$, on wire $a_{p-1}$ & $p$\\
+12 & $a_p\to y$ twice, $a_p\to z$ twice & $4$\\
+13 & $a_{i+1}\to a_i$ for $i=p-2,\dots,1$; then $a_2\to\sigma$ & $p-1$
+\end{tabular}
+\end{center}
+All wires are restored. The leaves of $F$, $G$ and $H$ meet all $p$ hubs on their own wires. The requirements of $\sigma$ occur in step~3, those of $x$ and $x'$ in steps~5 and~7, and those of $y$ and $z$ in steps 9, 11 and~12. The leaves in $F,G,H$ and $x,x'$ take $p+1$ gates each, $\sigma,y,z$ take $p+2$, and steps 1, 8 and 13 contain $2p-3$ further gates. So $C=(p+1)r+2p=C_{\min}+2$, and the numbers of layers add up to at most $4m+10p$.
+\end{proof}
+
+Part (b) is useful only when $r$ is large compared with $c$; we have not tried to reduce this constant. We do not know the leading constant for $k=1$ and $p\geq3$, or for $k=2$ without ancillas and $p\geq4$.
+
+\section{Depth first: two registers of equal size}\label{sec:square}
+We now take $p=r=m$ and ask for small depth without fixing the count. This section uses its own notation. Indices of both registers run from $0$ to $m-1$, and the letters $s$, $L$, $K$, $S$, $T$, $H$, $N$ and $G$ are redefined below. No ancilla is allowed unless we say so.
+
+\textbf{Earlier results.} Direct compute/uncompute uses depth $2m$ and $2m^2$ CX. The note~\cite{cyclic} gives, with one clean ancilla, $D\leq m+5+4\ceil{\log_2 m}$ (Theorem~1), and with $\floor{\rho m}$ clean ancillas for fixed $\rho>0$ depth at most $2m/(2+\rho)+O_\rho(\sqrt m\log m)$. These are different workspace budgets and not interchangeable. The proposition in its Section~3 proves $D\geq m+3$ for $m\geq3$ and at most one clean ancilla, even if data positions may be permuted at the output. So for the minimum ancilla-free depth $D_{\min}(m)$ we obtain
+\begin{equation}
+ m+3\;\leq\;D_{\min}(m)\;\leq\;\min\{2m,\;m+4\sqrt{2m}+O(\log m)\}\qquad(m\geq3).\label{eq:bracket}
+\end{equation}
+These inequalities do not determine the additive order for unrestricted ancilla-free networks. The results of this section were first posted in~\cite{ancfree}.
+
+\textbf{Origin of the construction.} Chengzhuo Xu shared an unpublished ancilla-free batching construction~\cite{xupc} of depth $m+O(\sqrt m\log m)$. Consecutive batches traverse a path of adjacent differences, and the pairs missed at the cyclic boundary are recovered separately. A \emph{serial moving break} instead changes which cyclic difference is missing between batches, so that no pair is missed; this gives $m+O(\sqrt{m\log m})$. The construction below carries out these changes during the traversal. These statements compare upper bounds; they are not lower bounds on the batching method.
+
+\subsection{Explicit upper bound}\label{sec:upper}
+\begin{theorem}\label{thm:upper}
+For all sufficiently large $m$ there is a restored ancilla-free bipartite parity network with
+\[
+ D\leq m+4\sqrt{2m}+O(\log m),\qquad C=m^2+O(m^{3/2}).
+\]
+\end{theorem}
+The rest of this subsection is the proof. It is constructive and gives explicit bounds for finite parameters.
+
+\subsubsection*{Parameters}
+Let $L=\ceil{\log_2 m}$ and $d_i=a_{i-1\bmod m}\oplus a_i$ for $0\leq i<m$; the $m$ differences sum to zero and any $m-1$ of them are independent. Split $m-1$ into $K$ steps $s_1,\dots,s_K\in\{s,s+1\}$ with $s=\floor{(m-1)/K}$, and let $S=\max_q s_q$. The \emph{break} moves through $0=e_0<e_1<\dots<e_K=m-1$ with $e_q=e_{q-1}+s_q$. Choose an integer $\alpha\geq2$ and put
+\[
+ \lambda=\max\{2,\ceil{\log_2(S-1)}\},\quad T=2\alpha+2\lambda+1,\quad l=S+T,\quad h=\floor{\frac{m-1}{\alpha-1}}.
+\]
+We require
+\begin{equation}
+ T\leq s\qquad\text{and}\qquad \frac{m-s-1}{\alpha}+3\leq s-1.\label{eq:cond}
+\end{equation}
+
+\subsubsection*{Encoding and traversal}
+The recursive prefix-XOR circuit adds each even-position wire into the following odd one, recurses on the odd positions, and adds each odd position into the following even one. It has depth at most $2L$. Its inverse maps $a_0,\dots,a_{m-1}$ to $a_0,d_1,\dots,d_{m-1}$. The same holds after a rotation of the wire order.
+
+First add $a_j$ into $b_j$ for all $j$ in one layer; then encode $A$. If target $j$ now reads $d_{j+1},d_{j+2},\dots,d_{j+m-1}$ (indices mod $m$) in this order, it holds $a_j\oplus b_j,a_{j+1}\oplus b_j,\dots$, and so visits all its pairs. With $H(j)=h-\floor{j/(\alpha-1)}\geq0$, target $j$ reads wire $w\neq j$ in round
+\begin{equation}
+ t=w-j+H(j)\ \text{ if } w>j,\qquad t=w-j+H(j)+m+l+h\ \text{ if } w<j.\label{eq:time}
+\end{equation}
+We call these the first and second turn. All rounds lie in $1,\dots,N$ with $N=m-1+l+2h$. For fixed $w$, the round is strictly decreasing in $j$ within each turn, and the first turn ends no later than round $w+h$, while the second starts no earlier than round $w+h+l+1$. So no wire is read twice in a round, and the reads of each target occur in the required cyclic order. The traversal is therefore correct whenever each read finds the exact difference $d_w$ on wire $w$.
+
+Two kinds of free slots remain on wire $w$.
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \emph{Idle run}: rounds $w+h+1,\dots,w+h+l$.
+\item \emph{Holes}: within a turn, put $p=h-(t-w)$ (first turn) or $p=h+m+l+h-(t-w)$ (second turn). By~\eqref{eq:time} the occupied values are $p=j+\floor{j/(\alpha-1)}$, which are never congruent to $\alpha-1$ modulo $\alpha$. Any round with $p\equiv\alpha-1\pmod\alpha$ is free.
+\end{itemize}
+
+\subsubsection*{Moving the break during the traversal}
+Suppose wire $e$ holds a label $z$ outside the span of the differences, and every other $A$ wire $i$ holds $d_i$. We move the break to $f=e+s_q$ in the rounds $t_0,\dots,t_0+T-1$ with $t_0=f+h+1$. Every wire of $[e,f]$ is in its idle run during these rounds, because $l=S+T\geq s_q+T$. Successive relocations do not overlap in time, because their starts differ by the next step, which is at least $s\geq T$.
+
+The $s_q-1$ wires strictly between $e$ and $f$ serve as accumulators; they are not clean and are restored.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item \emph{Read} ($\alpha$ rounds). Add each outside difference $d_x$, $x\notin[e,f]$, to one accumulator.
+\item \emph{Exchange} ($2\lambda+1$ rounds). Fold the accumulators to a root in $\lambda$ rounds. During the last two of them, apply $\cx(e,f)$ and then $\cx(f,e)$; now $e$ holds $d_f$ and $f$ holds $z\oplus d_f$. The root holds the sum of all differences except $d_e$ and $d_f$, which equals $d_e\oplus d_f$. One CX from the root to $e$ leaves $d_e$ on $e$. Unfold in $\lambda$ rounds.
+\item \emph{Unread} ($\alpha$ rounds). Repeat the additions of step 1, which restores the accumulators.
+\end{enumerate}
+The label $z\oplus d_f$ on $f$ is again outside the span of the differences.
+
+\textbf{Free slots for the outside reads.} Write $\tau=t-t_0$, so reading happens at $\tau\in[0,\alpha-1]$ and unreading at $\tau\in[T-\alpha,T-1]$. Each residue class modulo $\alpha$ has exactly one round in both phases. We give every outside wire a class such that both its rounds are free.
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \emph{Right side}, $x=f+i$ with $i\geq1$: take the class of $i$. In the first turn $p=i-1-\tau\equiv\alpha-1$, so each of the two rounds is a hole if $p\geq0$ and lies in the idle run otherwise.
+\item \emph{Left side}, $x=e-i$ with $i\geq1$; put $i'=i-(S-s_q)\geq0$. The idle run of $x$ covers exactly the values $\tau\leq T-1-i'$. If $i'<\alpha$, take the class of $T-1-i'$: the unread at $\tau=T-1-i'$ and the read both lie in the idle run. If $i'\geq\alpha$, take the class of $h+m+T-i'$. In the second turn $p=h+m+T-1-i'-\tau\equiv\alpha-1$, so each round is a hole or lies in the idle run.
+\end{itemize}
+\textbf{Capacity.} Within a class, different wires need different accumulators. The right side puts at most $\ceil{n_R/\alpha}$ wires in a class, where $n_R$ is the number of wires on the right. The near left wires ($i'<\alpha$) have distinct classes and add at most one. The remaining $n_L$ left wires add at most $\ceil{n_L/\alpha}$. Since $n_R+n_L\leq m-1-s_q$, a class has fewer than $(m-1-s)/\alpha+3$ wires, which by~\eqref{eq:cond} is at most $s-1\leq s_q-1$.
+
+\textbf{Correct controls.} Relocations are disjoint in time, so an outside wire holds its exact difference when it is read or unread. Wires of $[e,f]$ are not used by the traversal during the relocation. An intermediate break $f$ is created from round $f+h+1$ on, and the next relocation, which removes it, ends by round $f+h+S+T=f+h+l$; so $f$ carries a wrong label only inside its own idle run. Break $0$ has no first turn, and break $m-1$ has no second turn. Hence every traversal read finds the exact difference.
+
+\subsubsection*{Restoration, depth and count}
+After round $N$, target $j$ holds $b_j\oplus a_{j-1}$, wire $i<m-1$ holds $d_i$, and wire $m-1$ holds $a_0\oplus\bigoplus_{q=1}^K d_{e_q}$. Adding the differences $d_i$, $1\leq i\leq m-2$, that are not breaks gives $a_{m-1}$ on that wire; a fold, one CX and an unfold do this in depth at most $2L+1$. The rotated prefix circuit on the wire order $m-1,0,1,\dots,m-2$ decodes $A$, and one layer removes $a_{j-1}$ from every target. All wires are restored.
+
+The stages take $1$, $2L$, $N$, $2L+1$, $2L$ and $1$ layers, hence
+\begin{equation}
+ D\leq m+l+2h+6L+2.\label{eq:finite}
+\end{equation}
+Take $K=\floor{(m-1)/(\sqrt{2m}+c\log_2 m)}$ with a sufficiently large constant $c$, and $\alpha=\floor{(s-2\lambda-1)/2}$. Then $s=\sqrt{2m}+O(\log m)$, condition~\eqref{eq:cond} holds for all large $m$, $T=s-O(1)$, $l=2\sqrt{2m}+O(\log m)$ and $2h=2\sqrt{2m}+O(\log m)$, which gives the depth bound.
+
+The prefix circuit has $F(m)=2m-\operatorname{popcount}(m)-\floor{\log_2 m}-1$ gates. Entry, traversal and exit use $m(m+1)$ gates, encoding and decoding $2F(m)$, each relocation $2m-3$, and the final correction $2(m-1-K)-1$. So this construction uses exactly
+\begin{equation}
+ C=m^2+3m+2F(m)+K(2m-5)-3\label{eq:count}
+\end{equation}
+gates, which is $m^2+O(m^{3/2})$ because $K=\Theta(\sqrt m)$.\hfill$\qed$
+
+\subsection{Lower bound for fixed cyclic reads}
+\begin{theorem}\label{thm:lower}
+Let $m\geq3$. Consider $W$ consecutive CX layers in which the $m$ labels of register $A$ are always a basis of the span of $a_0,\dots,a_{m-1}$ and change only by CX gates inside $A$. Suppose each of the $m$ cyclic differences $d_i$ is the exact control label of an $A\to B$ CX at least $m-1$ times. Then $H=W-(m-1)$ satisfies $(H+1)(H+2)\geq2m$, that is
+\[
+ W\;\geq\;m-1+\ceil{\frac{\sqrt{8m+1}-3}{2}}\;=\;m+\sqrt{2m}-O(1).
+\]
+\end{theorem}
+Arbitrary intermediate sums are allowed, a difference may sit on any wire, and reads may come in any order. The traversal of Section~\ref{sec:upper} satisfies the hypotheses. General bipartite parity coverage need not.
+\begin{proof}
+The labels of $A$ are independent, so each difference is on at most one wire and is read at most once per layer. Thus $H\geq0$ and each difference is unread in at most $H$ layers. Let $G$ be the number of $\cx$ gates inside $A$, and let $k_t$ be the number of differences absent at the start of layer $t$. The $mW$ wire slots of $A$ contain at least $m(m-1)$ reads, and each gate inside $A$ takes two others, so
+\begin{equation}
+ 2G\leq mH,\qquad \sum_t k_t\leq mH.\label{eq:G}
+\end{equation}
+Any $H+1$ consecutive layers contain a read of every difference. There are $m-1$ such windows. Fix the window starting at layer $t$, let $G_t$ be its number of gates inside $A$, and consider the graph on the wires of $A$ whose edges are these gates. Write each difference in the basis given by the labels at the start of the window. The $m$ differences sum to zero and every proper subset is independent, so $k_t\geq1$, and each of the $m-k_t$ wires initially holding a difference occurs in the expansion of at least one absent difference. That absent difference is read later in the window, so the wire lies in the component of the wire where it is read.
+
+If $k_t\geq2$, an absent difference is not in the span of the initially present ones, so each such component also contains a wire that did not initially hold a difference. A component with $p$ initially present wires then has at least $p$ edges, and $G_t\geq m-k_t$. If $k_t=1$, the absent difference is the sum of all $m-1$ present ones, whose wires lie in one component, and $G_t\geq m-2$. In both cases $G_t\geq m-1-k_t$.
+
+Each gate lies in at most $H+1$ windows. Summing over the windows and using~\eqref{eq:G},
+\[
+ \frac{(H+1)mH}{2}\;\geq\;\sum_t G_t\;\geq\;(m-1)^2-mH,
+\]
+which rearranges to $(H+1)(H+2)\geq2m-2+2/m$. The left side is an even integer, so it is at least $2m$.
+\end{proof}
+Together with Theorem~\ref{thm:upper}, the minimum depth under these hypotheses has additive order $\Theta(\sqrt m)$. This is not a lower bound of that order for~\eqref{eq:bracket}: networks that change which differences are needed, use $B\to A$ gates, or otherwise avoid the fixed cyclic reads are not covered.
+
+\subsection{Finite sizes}
+Table~\ref{tab:depth} lists as-soon-as-possible (ASAP) dependency depths of generated gate lists, computed in software. They are not hardware measurements.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{no ancilla} & one ancilla\\
+\cmidrule(lr){2-6}\cmidrule(l){7-7}
+$m$ & Direct & Batching~\cite{xupc} & Serial break & Explicit overlap & Greedy overlap & Cyclic~\cite{cyclic}\\
+\midrule
+64&128&612&141&158&136&87\\
+128&256&1085&243&251&225&155\\
+256&512&1772&420&411&380&287\\
+512&1024&2989&747&717&674&547\\
+1024&2048&4876&1360&1287&1242&1063\\
+\bottomrule
+\end{tabular}
+\caption{CX depth, all-to-all connectivity, all inputs restored. The last column uses a different workspace budget.}
+\label{tab:depth}
+\end{table}
+
+\textbf{How the columns are generated.} The batching column uses batch size $\ceil{\sqrt m}$ without tuning or merging of fan-outs. Its overhead dominates at these sizes, which does not contradict its asymptotic guarantee. The explicit overlap column is the construction of Section~\ref{sec:upper} with $(K,\alpha)=(3,5),(4,9),(8,10),(10,19),(16,25)$. The greedy column is a heuristic scheduler based on the same idea with fixed steps $13,22,26,40,67$. It is shallower at these five sizes, but we have no proof for all sizes and no claim that these steps are optimal. At $m=1024$ the explicit schedule has $1{,}088{,}405$ CX and the greedy one $1{,}086{,}515$. A second generator, written from the proof with a different accumulator assignment, has the same counts and ASAP depths 157 and 250 at $m=64$ and $128$.
+
+\textbf{Where the schedules help.} In a scan of $m=20,\dots,160$ the explicit schedule was shallower than Direct at every $m\geq117$ and at no smaller $m$; the bound~\eqref{eq:finite} itself is below $2m$ from $m=146$ in this range. In a scan of even $m=60,\dots,112$ the greedy schedule was first shallower at $m=76$, equal at $78$, and shallower at every even $m$ from $80$. These are observations for the tested sizes. At small sizes Direct is preferable by depth, and if one clean wire is available the Cyclic schedule is shallower than both overlapped schedules at every size in Table~\ref{tab:depth}.
+
+\textbf{Small cases.} The minimum depths for $m=2$ and $m=3$ are 4 and 6 with zero, one or two clean ancillas~\cite[Table~2]{cyclic}, so Direct is optimal there. An exhaustive search confirms both values without ancillas. For $m=4$ the known bracket is $7\leq D_{\min}\leq8$ with at most one clean ancilla.
+
+\section{Checks}\label{sec:checks}
+The proofs do not depend on computation, except that the minimum depths for $p=2$ and $r=3,4$ quoted in Section~\ref{sec:two} come from exhaustive search. As a safeguard, programs that accompany the paper test the statements on explicit circuits. None of this replaces the proofs.
+
+\textbf{Sections~\ref{sec:count}--\ref{sec:budget}.} The script \texttt{verify.py} (Python standard library, under a minute) checks the following.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Theorem~\ref{thm:kqr}, inequality~\eqref{eq:amort} and Proposition~\ref{prop:kqrdepth} on 20\,000 random restored circuits with $2\leq p\leq r\leq6$ and up to two clean ancillas. Of these, 1\,520 have the minimum count, and only 6 labels were charged in case (iii). The circuit of the upper bound for $p\leq r\leq20$.
+\item The circuits of Theorem~\ref{thm:k2r} for $5\leq r\leq300$, and every step of the lower-bound proof on 8\,457 circuits with $3r+2$ gates for $5\leq r\leq12$, covering all four cases of $(\beta,\gamma)$. Of these, 280 have $v=0$, and 7\,651 contain an odd label of weight at least three on a hub wire.
+\item The circuits of Theorems~\ref{thm:fixedp} and~\ref{thm:budget} for $2\leq p\leq7$ and $r\leq40$ and for $r=120$, and the circuit with $3r+4$ gates and depth $r+4$ for $p=2$ and $r\leq300$.
+\item The steps of the proof of Theorem~\ref{thm:fixedp} on these circuits and on 1\,973 random circuits at the minimum count with $3\leq p\leq5$. The random circuits contain 2\,796 double layers, and 330 of them have double layers on both sides. In no circuit was an extra label on a leaf wire after layer $\beta$, so this case of the proof was not tested.
+\item The steps of the proof of Theorem~\ref{thm:budget}(b), and (a) where it applies, on 4\,000 random circuits above the minimum count.
+\item 1\,000 damaged circuits, with one gate removed, reversed or repeated. All were rejected.
+\end{itemize}
+The random circuits resemble the known constructions. They test the bookkeeping and are not a serious attempt at finding a counterexample. A second program, written independently from the text, rebuilt the circuits of Theorems~\ref{thm:fixedp} and~\ref{thm:budget} for 829 pairs $(p,r)$ with $p\leq16$ and $r\leq1024$ and accepted all 2\,405 circuits and their reversals.
+
+Exhaustive searches gave the minimum counts $8$ for $K_{2,2}$ and $11$ for $K_{2,3}$ without ancillas and the minimum depths $D_2=4$, $D_3=8$ and $D_4=9$. For $r=3$ and $4$ two independent programs excluded smaller depths. One of them also gave $D_5=11$, in agreement with Theorem~\ref{thm:k2r}.
+
+\textbf{Section~\ref{sec:square}.} Exact label simulation over $\F$ confirmed all $m^2$ pairs and full restoration for every circuit in Table~\ref{tab:depth}, for 3019 further parameter choices of the explicit schedule, and for 1047 cases built by a second generator. Eight deliberately damaged circuits were rejected. The window inequality in the proof of Theorem~\ref{thm:lower} was tested on random traces. Full unitaries with random phases were compared at $m=2,3,4$ for Direct, Cyclic, batching and the serial break; the overlapped schedules need larger $m$, and their phases follow from the label check.
+
+\section{Related work}\label{sec:related}
+\textbf{Graphic parity networks.} The model, the bound $E+R$, networks that attain it, and the circuit behind the upper bound of Theorem~\ref{thm:kqr} are due to Cao et al.~\cite{cao}. Tseng~\cite{tseng} determined by exhaustive search which connected graphs on at most six vertices attain the bound. Senge's LAIF collection~\cite{laif} contains an entry on graphic parity networks (29 November 2026) which shows that a connected triangle-free graph attains it only if it is a tree. For $K_{p,r}$ with $p\geq2$ this gives an excess of at least one; Theorem~\ref{thm:kqr} gives the exact excess $p-1$.
+
+\textbf{Count without depth.} Amy et al.~\cite{amy} proved NP-completeness of CNOT minimisation for parity networks in two special cases; Do and Do~\cite{dodo} proved it for the ancilla-free problem. Li and Guan~\cite[Theorem~4]{liguan} proved that the minimisation is NP-hard without ancillas even when the circuit must restore its input; their required labels have arbitrary weight. Qian~\cite{qian} asks for the asymptotic excess over $|S|+\rk S$ for the quadratic and quartic terms of the LABS problem. For the different task of realising a given linear map there are hardness results~\cite{acuaviva,liguan,qin,pav} and lower bounds~\cite{bu,jorgensen}; that of Bu, Fan and Joo also uses a parity argument. Dutta and Sarkar~\cite{dutta} prove that for generic angles the size of the Walsh support bounds the rotation count from below, and the number of its terms of weight at least two bounds the two-qubit count, in a matrix-model compilation problem.
+
+\textbf{Depth and connectivity.} Dreier et al.~\cite{dreier} develop Parity Twine networks for connectivity-aware synthesis, including all-pairs schedules whose gate count per pair tends to one for all-to-all connectivity. Xu, Liu and Li~\cite{xu} use adjacent-difference encodings, moving list positions, and encoding and decoding overlapped with exchanges to produce all two-body parities on restricted topologies. These are close precedents for the representation and for the overlap used in Section~\ref{sec:square}. Our task is complete bipartite coverage with all-to-all CX and restored positions.
+
+\textbf{Depth and ancillas.} Jiang et al.~\cite{jiang} give an asymptotically optimal trade-off between depth and the number of ancillas for the worst case of CNOT circuits that realise a given linear map. Theorem~\ref{thm:budget} concerns one family of parity networks, a fixed number of additional gates, and leading constants. Moore and Nilsson~\cite{moore} established the copying technique behind the workspace trade-off in~\cite{cyclic}. Maslov and Zindorf~\cite[Sec.~2.1]{maslov} give logarithmic depth for complete rectangular CZ patterns and small depth for general binary CZ rectangles. Their mixed CX/CZ model exploits cancellation of Clifford phases and need not visit every weighted parity label, so these bounds do not apply to our task.
+
+\textbf{Extent of the search.} Between 29 December 2026 and 2 January 2027 we queried OpenAlex, alphaXiv and the web with several formulations and examined the works that OpenAlex lists as citing~\cite{cao}. We read~\cite{cao} (version 1) and the LAIF entry closely; most of the other works we read only in the parts relevant here. We found neither the exact count for general $K_{p,r}$, nor a depth result at the minimum count, nor a count--depth trade-off for parity networks of complete bipartite graphs, nor an equivalent of the results of Section~\ref{sec:square} outside~\cite{ancfree}. Unindexed or very recent work may be missing, and we claim no priority.
+
+\section{Open problems}
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item Find the exact minimum depth at the minimum count for $p\geq3$. Theorem~\ref{thm:fixedp} leaves a gap of at most $7p-6$ for $r\geq2p+1$.
+\item Find the leading constants left open in Table~\ref{tab:budget}: one additional gate for $p\geq3$, and two additional gates without ancillas for $p\geq4$.
+\item What happens when $p$ grows with $r$? In particular, what is the minimum depth for $K_{m,m}$ at the minimum count $m^2+3m-2$, and how many additional gates does depth $m+O(\sqrt m)$ require?
+\item Is there an ancilla-free circuit for $K_{m,m}$ of depth $m+O(\log m)$? By Theorem~\ref{thm:lower}, it would have to depart from fixed cyclic reads.
+\end{enumerate}
+
+\paragraph{Acknowledgement.} I thank Chengzhuo Xu for sharing the unpublished batching construction, which motivated the moving break; it is described here with permission. This does not imply co-authorship, endorsement or review.
+
+\paragraph{Author contribution and AI disclosure.} The author initiated and directed the research, selected the research questions, and provided computational resources. The constructions, proofs, code, checks and manuscript were developed with substantial assistance from ChatGPT (OpenAI) and Claude (Anthropic), and cross-checked by the two systems. This is not a substitute for peer review: no independent human expert has reviewed the work. The author takes responsibility for the final text and claims. Corrections are welcome.
+
+\paragraph{Code.} Programs, recorded outputs and instructions are in the repository \url{https://github.com/MykolaBulavkin/tce-bipartite-parity}, release 2.0.0.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{amy} M. Amy, P. Azimzadeh, M. Mosca, On the controlled-NOT complexity of controlled-NOT--phase circuits, Quantum Sci. Technol. 4, 015002 (2018), \href{https://doi.org/10.1088/2058-9565/aad8ca}{doi:10.1088/2058-9565/aad8ca}, \href{https://arxiv.org/abs/1712.01859}{arXiv:1712.01859}.
+\bibitem{cao} Y. Cao, Y. Lu, J. Nie, X. Sun, G. Tian, Toward Minimum Graphic Parity Networks (2025), \href{https://arxiv.org/abs/2509.10070}{arXiv:2509.10070}.
+\bibitem{laif} S. Senge, LAIF: Autoresearch for the Rest of Us (2026), \href{https://arxiv.org/abs/2612.01141}{arXiv:2612.01141}; entry ``graphic-parity-networks'', posted 29 November 2026, \url{https://github.com/ssenge/LAIF}, read at commit \texttt{974dc35}.
+\bibitem{tseng} I-W. Tseng, Perfect Graphic Parity Networks on Six or Fewer Vertices (2026), \href{https://doi.org/10.5281/zenodo.24960554}{doi:10.5281/zenodo.24960554}.
+\bibitem{dodo} L. D. Do, A. D. Do, Ancilla-Free Parity Network Synthesis is NP-complete (2026), \href{https://doi.org/10.5281/zenodo.23126645}{doi:10.5281/zenodo.23126645}.
+\bibitem{liguan} C. Li, J. Guan, Vanilla Exact Synthesis of CNOT Circuits is NP-hard (2026), \href{https://arxiv.org/abs/2609.04160}{arXiv:2609.04160}.
+\bibitem{qian} Q. Qian, Sharp excess CNOT cost of ancilla-free identity parity networks for LABS, open problem, Physics Commons, issue 3822 (December 2026), \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/3822}.
+\bibitem{mazhang} H. Ma, W. Zhang, Reflection-symmetric diagonal synthesis: resolving a conjecture of Huang, Kosugi, Nishi and Matsushita (2026), \href{https://doi.org/10.5281/zenodo.23885960}{doi:10.5281/zenodo.23885960}.
+\bibitem{acuaviva} A. Acuaviva, A. Acuaviva, P. Acuaviva, CNOT-Distance is NP-complete under all-to-all connectivity (2026), \href{https://arxiv.org/abs/2608.03825}{arXiv:2608.03825}.
+\bibitem{qin} C. Qin, J. Tang, X. Shan, X. Sun, On the Complexity of Minimal CNOT Circuit Synthesis (2026), \href{https://arxiv.org/abs/2611.40889}{arXiv:2611.40889}.
+\bibitem{pav} A. Pavlogiannis, On the Hardness of Optimal CNOT Circuits (2026), \href{https://arxiv.org/abs/2611.34138}{arXiv:2611.34138}.
+\bibitem{bu} A. Bu, E. Fan, R. S. Joo, Minimum synthesis cost of CNOT circuits, Quantum Inf. Process. (2025), \href{https://doi.org/10.1007/s11128-025-04831-5}{doi:10.1007/s11128-025-04831-5}, \href{https://arxiv.org/abs/2408.07898}{arXiv:2408.07898}.
+\bibitem{jorgensen} S. F. J\o rgensen, Lower bounds for the CNOT-complexity of linear reversible operators (2026), \href{https://arxiv.org/abs/2607.22248}{arXiv:2607.22248}.
+\bibitem{dutta} A. Dutta, N. Sarkar, Sum-of-squares compilation of matrix-model dynamics for NISQ and fault-tolerant hardware (2026), \href{https://arxiv.org/abs/2610.04731}{arXiv:2610.04731}.
+\bibitem{jiang} J. Jiang, X. Sun, S.-H. Teng, B. Wu, K. Wu, J. Zhang, Optimal Space-Depth Trade-Off of CNOT Circuits in Quantum Logic Synthesis, Proc. SODA 2020, 213--229, \href{https://doi.org/10.1137/1.9781611975994.13}{doi:10.1137/1.9781611975994.13}, \href{https://arxiv.org/abs/1907.05087}{arXiv:1907.05087}.
+\bibitem{moore} C. Moore, M. Nilsson, Parallel Quantum Computation and Quantum Codes, SIAM J. Comput. 31, 799--815 (2001), \href{https://doi.org/10.1137/S0097539799355053}{doi:10.1137/S0097539799355053}, \href{https://arxiv.org/abs/quant-ph/9808027}{arXiv:quant-ph/9808027}.
+\bibitem{maslov} D. Maslov, B. Zindorf, Depth Optimization of CZ, CNOT, and Clifford Circuits, IEEE Trans. Quantum Eng. 3 (2022), \href{https://doi.org/10.1109/TQE.2022.3180900}{doi:10.1109/TQE.2022.3180900}, \href{https://arxiv.org/abs/2201.05215v2}{arXiv:2201.05215v2}.
+\bibitem{dreier} F. Dreier et al., Connectivity-aware Synthesis of Quantum Algorithms (2025), \href{https://arxiv.org/abs/2501.14020}{arXiv:2501.14020}; IEEE QCE 2025, \href{https://doi.org/10.1109/QCE65121.2025.10362}{doi:10.1109/QCE65121.2025.10362}.
+\bibitem{xu} C. Xu, Z. Liu, Z. Li, Connectivity-Aware Synthesis for Low-Depth Generation of All Two-Body Parities (2026), \href{https://arxiv.org/abs/2612.25005}{arXiv:2612.25005}.
+\bibitem{xupc} C. Xu, private communication, December 2026; unpublished batching construction, described with permission.
+\bibitem{cyclic} M. Bulavkin, Cyclic parity schedules and depth bounds for restored bipartite phase layers, preprint, version 1.0 (2026), \href{https://doi.org/10.5281/zenodo.25721325}{doi:10.5281/zenodo.25721325}.
+\bibitem{ancfree} M. Bulavkin, Ancilla-free bipartite parity coverage in depth $m+O(\sqrt m)$, release 1.0.0, 29 December 2026, \url{https://github.com/MykolaBulavkin/tce-bipartite-parity/releases/tag/v1.0.0}.
+\end{thebibliography}
+\end{document}

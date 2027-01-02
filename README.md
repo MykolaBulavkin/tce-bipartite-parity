@@ -1,15 +1,32 @@
-# Ancilla-free bipartite parity coverage in depth m + O(sqrt m)
+# Complete bipartite parity networks: CX count, depth and ancillas
 
 Part of the Temporal Compensator Engine (TCE) research project on resource-efficient quantum circuits.
 
-**Problem.** Two registers hold m bits each. Using only CNOT (CX) gates, make every parity a_i XOR b_j appear on some wire, then restore all inputs. Such a network implements a layer of m² independently weighted pair-parity phases.
+**Problem.** Two registers hold p and r bits, p <= r. Using only CNOT (CX) gates with all-to-all connectivity, make every parity a_i XOR b_j appear on some wire, then restore all inputs. Such a network implements a layer of p·r independently weighted pair-parity phases.
 
-**Result.** With all-to-all connectivity and no ancilla, an explicit schedule achieves
+**Status.** Preprints with proofs and programs. No independent human expert has reviewed them. Corrections are welcome.
+
+## Results
+
+The main paper of release 2.0 is [Count–depth–ancilla trade-offs in complete bipartite parity networks](papers/complete_bipartite/paper.pdf). It treats two regimes that must not be mixed.
+
+**Fixed p, growing r.** Write C_min = pr + r + 2p - 2.
+
+| CX gates | Clean ancillas | Minimum depth, fixed p >= 2 |
+| --- | --- | --- |
+| C_min, proved to be the exact minimum | any number | 3r/2 + O(1); exactly ceil(3r/2) + 3 for p = 2, r >= 5 |
+| C_min + 1 | any number | at least (1 + 1/p) r - O(1) |
+| C_min + 2 | none, p >= 3 | at most 4r/3 + O(1); the constant 4/3 is optimal for p = 3 |
+| C_min + 2 | one | r + O(1) |
+
+Each row allows at most the given number of gates. The O(1) terms depend on p, and the asymptotic statements are for fixed p and r to infinity. A circuit with C_min gates was known (Cao et al., arXiv:2509.10070); the matching lower bound for general p is what the paper adds.
+
+**Square case p = r = m, small depth first.** Without ancillas an explicit schedule has
 
     CX depth  D <= m + 4 sqrt(2m) + O(log m)
     CX count  C  = m² + O(m^(3/2))
 
-Direct compute/uncompute has depth 2m. In a restricted model with fixed cyclic reads, a lower bound m + sqrt(2m) - O(1) shows that the sqrt(m) term is needed. For unrestricted networks the best lower bound we know is m + 3 (for m >= 3), and depth m + O(log m) remains open.
+Direct compute/uncompute has depth 2m. In a restricted model with fixed cyclic reads at least m + sqrt(2m) - O(1) layers are necessary. For unrestricted ancilla-free networks the best lower bound we know is m + 3 (m >= 3), and depth m + O(log m) remains open. These square-case results first appeared in release 1.0.0 of this repository, in the paper [Ancilla-free bipartite parity coverage in depth m + O(sqrt m)](papers/ancilla_free/note.pdf), which is kept here unchanged.
 
 | m | Direct | Explicit schedule | Greedy variant | Cyclic, one clean ancilla |
 | ---: | ---: | ---: | ---: | ---: |
@@ -19,27 +36,33 @@ Direct compute/uncompute has depth 2m. In a restricted model with fixed cyclic r
 | 512 | 1024 | 717 | 674 | 547 |
 | 1024 | 2048 | 1287 | 1242 | 1063 |
 
-CX depth of generated gate lists, not hardware measurements. The explicit schedule was shallower than Direct at every tested m from 117 to 160 and at no tested m from 20 to 116. At the five tabulated sizes, Cyclic with one clean ancilla achieves the lowest CX depth.
+All depths are CX depths of gate lists, not hardware measurements. At the five tabulated sizes, Cyclic with one clean ancilla achieves the lowest CX depth.
+
+**Scope.** The lower bounds concern CX networks that make every parity appear as a whole label and restore every wire in place. They are not lower bounds for every way of implementing the same unitary, and they say nothing about routing, noise or hardware.
 
 ## Contents
 
 | Path | What it is |
 | --- | --- |
-| [papers/ancilla_free/note.pdf](papers/ancilla_free/note.pdf) | The paper, with LaTeX source beside it |
-| [experiments/parity/](experiments/parity/) | Generators, checkers and the reproduction gate |
-| [evidence/parity/](evidence/parity/) | Recorded comparison table and gate results from two machines |
-| [reports/negative_results.md](reports/negative_results.md) | What did not work, and limits |
-| [manifest.json](manifest.json) | SHA-256 of every file |
+| [papers/complete_bipartite/](papers/complete_bipartite/) | The paper of release 2.0, PDF and LaTeX source |
+| [papers/ancilla_free/](papers/ancilla_free/) | The paper of release 1.0, unchanged |
+| [experiments/count_depth/](experiments/count_depth/) | Checks for Sections 3 to 6 of the new paper: circuits, proof steps, second checker, exhaustive searches, gate |
+| [experiments/parity/](experiments/parity/) | Square case (Section 7): generators, checkers and the gate of release 1.0, unchanged |
+| [evidence/](evidence/) | Recorded outputs and tables |
+| [reports/negative_results.md](reports/negative_results.md) | What did not work in the square case, and limits |
+| [RELEASE_NOTES.md](RELEASE_NOTES.md) | What changed in 2.0.0 |
+| [manifest.json](manifest.json) | SHA-256 of every file except itself |
 
 ## Reproduce
 
-Python 3.10 or later and g++ with OpenMP. No Python packages. About 3 GB of memory and one to two minutes:
+Python 3.10 or later and g++ with OpenMP. No Python packages. Node.js is optional.
 
-    python3 experiments/parity/gate.py --out receipt
+    python3 experiments/count_depth/gate.py --out receipt/count_depth
+    python3 experiments/parity/gate.py --out receipt/parity
 
-The last line should start with `PARITY_GATE_COMPLETE {"passed": 16, "failed": []`. The gate rebuilds the explicit, greedy, Direct and Cyclic circuits of the table, checks every label exactly, reruns two separate audits and the exhaustive search for m = 2 and 3, and confirms that eight damaged circuits are rejected.
+The first takes one to two minutes and ends with `COUNT_DEPTH_GATE_COMPLETE` and an empty `failed` list. With `--long` it also repeats the search for two hubs and five leaves. The second takes one to two minutes and about 3 GB of memory; its last line starts with `PARITY_GATE_COMPLETE {"passed": 16, "failed": []`.
 
-Further scripts, run from `experiments/parity/`:
+Further scripts for the square case, run from `experiments/parity/`:
 
 | Command | Purpose |
 | --- | --- |
@@ -50,7 +73,7 @@ Further scripts, run from `experiments/parity/`:
 | `python3 audits/serial_moving_break_audit.py` | Separate audit of the serial variant |
 | `python3 unitary_check.py` | Full unitaries for m = 2, 3, 4; needs NumPy and Qiskit |
 
-The checks support the implementation. They do not replace the proofs, and they say nothing about routing, noise or hardware.
+The checks support the implementation and the finite claims. They do not replace the proofs.
 
 ## Related work of this project
 
@@ -59,10 +82,10 @@ The checks support the implementation. They do not replace the proofs, and they 
 
 ## Acknowledgement and transparency
 
-Chengzhuo Xu shared an unpublished ancilla-free batching construction that motivated this work; it is described with permission. This does not imply co-authorship, endorsement or review.
+Chengzhuo Xu shared an unpublished ancilla-free batching construction that motivated the square-case schedule; it is described with permission. This does not imply co-authorship, endorsement or review.
 
-The construction, proofs, code and text were developed with substantial assistance from Claude (Anthropic) and ChatGPT (OpenAI), which cross-checked each other's work. There has been no independent human expert review. The author takes responsibility for the content. Corrections are welcome.
+The constructions, proofs, code and text were developed with substantial assistance from Claude (Anthropic) and ChatGPT (OpenAI), which cross-checked each other's work. There has been no independent human expert review. The author takes responsibility for the content. Corrections are welcome.
 
 ## Licence and citation
 
-Code: MIT ([LICENSE](LICENSE)). Paper, reports and other text: CC BY 4.0 ([LICENSE-TEXT](LICENSE-TEXT)). To cite, see [CITATION.cff](CITATION.cff).
+Code: MIT ([LICENSE](LICENSE)). Papers, reports and other text: CC BY 4.0 ([LICENSE-TEXT](LICENSE-TEXT)). To cite, see [CITATION.cff](CITATION.cff).

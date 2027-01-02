@@ -1,20 +1,29 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite the paper."
-title: "Ancilla-free bipartite parity coverage in depth m + O(sqrt m): paper and code"
+title: "Count-depth-ancilla trade-offs in complete bipartite parity networks: papers and code"
 type: software
 authors:
   - family-names: Bulavkin
     given-names: Mykola
-version: 1.0.0
-date-released: 2026-12-29
+version: 2.0.0
 license: MIT
 repository-code: "https://github.com/MykolaBulavkin/tce-bipartite-parity"
 preferred-citation:
   type: article
-  title: "Ancilla-free bipartite parity coverage in depth m + O(sqrt m)"
+  title: "Count-depth-ancilla trade-offs in complete bipartite parity networks"
   authors:
     - family-names: Bulavkin
       given-names: Mykola
-  year: 2026
+  year: 2027
   license: CC-BY-4.0
   notes: "Preprint, version 1.0"
+references:
+  - type: article
+    title: "Ancilla-free bipartite parity coverage in depth m + O(sqrt m)"
+    authors:
+      - family-names: Bulavkin
+        given-names: Mykola
+    year: 2026
+    license: CC-BY-4.0
+    url: "https://github.com/MykolaBulavkin/tce-bipartite-parity/releases/tag/v1.0.0"
+    notes: "Preprint, version 1.0, release 1.0.0 of this repository"
